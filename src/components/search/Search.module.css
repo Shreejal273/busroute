@@ -1,0 +1,310 @@
+.search {
+  width: 100%;
+}
+
+.roundTripSearch {
+  width: 100%;
+}
+
+.searchBox {
+  width: 100%;
+  padding: 15px 17px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-align: left;
+}
+
+.tripType {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tripButton,
+.selected {
+  padding: 8px 15px;
+  border: 1px solid #d9e2ec;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tripButton:hover {
+  border-color: #1f5fbf;
+  color: #1f5fbf;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.selected {
+  border-color: #1f5fbf;
+  background: #1f5fbf;
+  color: #ffffff;
+}
+
+.searchFields {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 32px minmax(180px, 1fr) minmax(
+      170px,
+      0.9fr
+    ) 135px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.roundTripSearch .searchFields {
+  grid-template-columns: minmax(160px, 1fr) 32px minmax(160px, 1fr) minmax(
+      155px,
+      0.9fr
+    ) minmax(155px, 0.9fr) 135px;
+}
+
+.inputGroup {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(217, 226, 236, 0.95);
+  border-radius: 9px;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.inputGroup:hover {
+  border-color: #c5d0dc;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.inputGroup:focus-within {
+  border-color: #1f5fbf;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.08);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: #1f5fbf;
+  font-size: 15px;
+}
+
+.fieldContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.inputGroup label {
+  display: block;
+  margin-bottom: 3px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.selectWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.selectWrapper select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0 22px 0 0;
+  border: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  color: #172033;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.selectWrapper select option {
+  color: #172033;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.selectArrow {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #7b8492;
+  font-size: 9px;
+}
+
+.inputGroup input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #172033;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.inputGroup input::placeholder {
+  color: #94a3b8;
+}
+
+.inputGroup input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  color: #172033;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.inputGroup input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.swapButton {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d7e5f5;
+  border-radius: 50%;
+  background: rgba(237, 243, 250, 0.92);
+  color: #1f5fbf;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.swapButton:hover {
+  background: #dce9f7;
+  transform: rotate(180deg);
+}
+
+.searchButton {
+  min-width: 135px;
+  width: 135px;
+  height: 50px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 9px;
+  background: #1f5fbf;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.searchButton:hover {
+  background: #174a96;
+  transform: translateY(-1px);
+}
+
+.searchButton:active {
+  transform: translateY(0);
+}
+
+.error {
+  margin: 9px 2px 0;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@media (max-width: 1200px) {
+  .searchFields,
+  .roundTripSearch .searchFields {
+    grid-template-columns: 1fr 32px 1fr;
+  }
+
+  .searchButton {
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .searchBox {
+    padding: 13px;
+    border-radius: 10px;
+  }
+
+  .tripType {
+    margin-bottom: 10px;
+  }
+
+  .tripButton,
+  .selected {
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+
+  .searchFields,
+  .roundTripSearch .searchFields {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .inputGroup {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+  }
+
+  .swapButton {
+    align-self: center;
+  }
+
+  .searchButton {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+  }
+
+  .error {
+    font-size: 10px;
+  }
+}

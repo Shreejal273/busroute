@@ -1,0 +1,197 @@
+.navbar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.link,
+.activeLink {
+  position: relative;
+  height: 42px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.link {
+  color: #526071;
+  background: transparent;
+}
+
+.link:hover {
+  color: #2563eb;
+  background: #f7faff;
+  border-color: #e5efff;
+}
+
+.activeLink {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #dbeafe;
+}
+
+.link svg,
+.activeLink svg {
+  font-size: 13px;
+}
+
+.authButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+}
+
+.loginButton,
+.registerButton {
+  height: 42px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.loginButton {
+  border: 1px solid #dce3eb;
+  background: #ffffff;
+  color: #334155;
+}
+
+.loginButton:hover {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+  color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+}
+
+.registerButton {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.16);
+}
+
+.registerButton:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  transform: translateY(-1px);
+}
+
+.loginButton svg,
+.registerButton svg {
+  font-size: 12px;
+}
+
+@media (max-width: 1050px) {
+  .navbar {
+    gap: 10px;
+  }
+
+  .navigation {
+    gap: 2px;
+  }
+
+  .link,
+  .activeLink {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .link svg,
+  .activeLink svg {
+    display: none;
+  }
+
+  .loginButton,
+  .registerButton {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 820px) {
+  .navigation {
+    gap: 0;
+  }
+
+  .link,
+  .activeLink {
+    padding: 0 8px;
+  }
+
+  .authButtons {
+    gap: 6px;
+  }
+
+  .loginButton,
+  .registerButton {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 680px) {
+  .navbar {
+    gap: 6px;
+  }
+
+  .navigation {
+    display: none;
+  }
+
+  .authButtons {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .loginButton,
+  .registerButton {
+    height: 40px;
+    padding: 0 9px;
+  }
+
+  .loginButton span,
+  .registerButton span {
+    display: none;
+  }
+
+  .loginButton svg,
+  .registerButton svg {
+    font-size: 14px;
+  }
+}

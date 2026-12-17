@@ -1,0 +1,562 @@
+.homepage {
+  width: 100%;
+  background: #ffffff;
+  color: #172033;
+}
+
+.features {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 30px 32px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  background: #ffffff;
+}
+
+.featureItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 30px;
+  border-right: 1px solid #e5e7eb;
+}
+
+.featureItem:last-child {
+  border-right: none;
+}
+
+.featureIcon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #edf3fa;
+  color: #1f5fbf;
+  font-size: 20px;
+}
+
+.featureItem h3 {
+  margin: 0 0 5px;
+  color: #172033;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.featureItem p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.routesSection {
+  width: 100%;
+  background: #f5f9fd;
+}
+
+.routesContainer {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 70px 32px;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 45px;
+  align-items: start;
+}
+
+.routesIntro > span,
+.whyIntro > span,
+.howIntro > span,
+.ctaContent > span {
+  color: #1f5fbf;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.routesIntro h2,
+.whyIntro h2,
+.howIntro h2 {
+  margin: 12px 0;
+  color: #172033;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.routesIntro p,
+.whyIntro p,
+.howIntro p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.outlineButton {
+  margin-top: 25px;
+  padding: 11px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #1f5fbf;
+  border-radius: 22px;
+  background: transparent;
+  color: #1f5fbf;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.outlineButton:hover {
+  background: #1f5fbf;
+  color: #ffffff;
+}
+
+.routeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.routeCard {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+.routeCard:hover {
+  transform: translateY(-3px);
+  border-color: #bfd3ea;
+  box-shadow: 0 12px 28px rgba(23, 32, 51, 0.08);
+}
+
+.routeImage {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+}
+
+.routeImage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.routeCard:hover .routeImage img {
+  transform: scale(1.03);
+}
+
+.routeTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #174a96;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.routeInfo {
+  padding: 18px;
+}
+
+.routeTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.routeTitle > div {
+  min-width: 0;
+}
+
+.routeLabel {
+  display: block;
+  margin-bottom: 5px;
+  color: #8a94a3;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.routeTitle h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.routeArrow {
+  flex-shrink: 0;
+  color: #1f5fbf;
+  font-size: 14px;
+}
+
+.routeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0f3;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.routeMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.routeMeta svg {
+  color: #1f5fbf;
+  font-size: 10px;
+}
+
+.routeBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.routeBottom div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.routeBottom span {
+  color: #8a94a3;
+  font-size: 10px;
+}
+
+.routeBottom strong {
+  color: #172033;
+  font-size: 15px;
+}
+
+.routeBottom button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid #d6e1ed;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1f5fbf;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.routeBottom button:hover {
+  border-color: #1f5fbf;
+  background: #1f5fbf;
+  color: #ffffff;
+}
+
+.whySection {
+  background: #ffffff;
+}
+
+.whyContainer {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 75px 32px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.4fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.whyIntro h2 {
+  max-width: 260px;
+}
+
+.whyIntro p {
+  max-width: 270px;
+}
+
+.whyFeatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 22px;
+}
+
+.whyItem {
+  display: flex;
+  gap: 12px;
+}
+
+.smallIcon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #edf3fa;
+  color: #1f5fbf;
+  font-size: 16px;
+}
+
+.whyItem h3 {
+  margin: 0 0 5px;
+  color: #172033;
+  font-size: 13px;
+}
+
+.whyItem p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.whyImage {
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.whyImage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.howSection {
+  background: #f5f9fd;
+}
+
+.howContainer {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 60px 32px;
+}
+
+.howIntro {
+  text-align: center;
+  max-width: 550px;
+  margin: 0 auto 45px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.step {
+  position: relative;
+  padding: 25px;
+  background: #ffffff;
+  border: 1px solid #e1e8f0;
+  border-radius: 10px;
+}
+
+.stepNumber {
+  margin-bottom: 18px;
+  color: #1f5fbf;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.step > svg {
+  margin-bottom: 14px;
+  color: #1f5fbf;
+  font-size: 22px;
+}
+
+.step h3 {
+  margin: 0 0 7px;
+  color: #172033;
+  font-size: 16px;
+}
+
+.step p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ctaSection {
+  position: relative;
+  max-width: 1250px;
+  min-height: 260px;
+  margin: 55px auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  background-image: url("../../assets/images/hero.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.ctaOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 30, 55, 0.72);
+}
+
+.ctaContent {
+  position: relative;
+  z-index: 2;
+  padding: 45px;
+  max-width: 600px;
+}
+
+.ctaContent > span {
+  color: #dbeafe;
+}
+
+.ctaContent h2 {
+  margin: 10px 0;
+  color: #ffffff;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.ctaContent p {
+  margin: 0 0 20px;
+  color: #dbe4ed;
+  font-size: 14px;
+}
+
+.ctaContent button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 7px;
+  background: #1f5fbf;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ctaContent button:hover {
+  background: #174a96;
+}
+
+@media (max-width: 1000px) {
+  .features {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .featureItem:nth-child(2) {
+    border-right: none;
+  }
+
+  .routesContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .routesIntro {
+    max-width: 500px;
+  }
+
+  .whyContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .whyIntro h2,
+  .whyIntro p {
+    max-width: 600px;
+  }
+
+  .whyImage {
+    max-width: 600px;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .features {
+    grid-template-columns: 1fr;
+    padding: 25px 18px;
+  }
+
+  .featureItem {
+    padding: 15px 5px;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .featureItem:last-child {
+    border-bottom: none;
+  }
+
+  .routesContainer,
+  .whyContainer,
+  .howContainer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .routeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .routeMeta {
+    gap: 8px 12px;
+  }
+
+  .routeBottom {
+    align-items: flex-end;
+  }
+
+  .whyFeatures {
+    grid-template-columns: 1fr;
+  }
+
+  .whyImage {
+    height: 230px;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .ctaSection {
+    margin: 35px 18px;
+  }
+
+  .ctaContent {
+    padding: 35px 25px;
+  }
+
+  .ctaContent h2 {
+    font-size: 25px;
+  }
+}

@@ -1,0 +1,256 @@
+.page {
+  width: 100%;
+}
+
+.pageHeader {
+  margin-bottom: 28px;
+}
+
+.pageHeader h2 {
+  margin: 0 0 7px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.pageHeader p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.errorMessage {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  background: #fef2f2;
+  color: #b91c1c;
+
+  font-size: 14px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 20px;
+
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.statIcon {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  font-size: 18px;
+
+  flex-shrink: 0;
+}
+
+.statCard span {
+  display: block;
+  margin-bottom: 5px;
+
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.statCard strong {
+  display: block;
+
+  font-size: 22px;
+  color: #111827;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.dashboardCard {
+  min-height: 280px;
+
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  overflow: hidden;
+}
+
+.cardHeader {
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cardHeader h3 {
+  margin: 0 0 5px;
+
+  font-size: 17px;
+  color: #111827;
+}
+
+.cardHeader p {
+  margin: 0;
+
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.emptyState {
+  padding: 45px 20px;
+
+  text-align: center;
+
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.bookingList,
+.scheduleList {
+  display: flex;
+  flex-direction: column;
+}
+
+.bookingItem,
+.scheduleItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 16px 20px;
+
+  border-bottom: 1px solid #f0f1f3;
+}
+
+.bookingItem:last-child,
+.scheduleItem:last-child {
+  border-bottom: none;
+}
+
+.bookingItem > div:first-child,
+.scheduleItem > div:first-child {
+  min-width: 0;
+}
+
+.bookingItem strong,
+.scheduleItem strong {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 14px;
+  color: #111827;
+}
+
+.bookingItem span,
+.scheduleItem span {
+  display: block;
+
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.bookingItem small {
+  display: block;
+
+  margin-top: 4px;
+
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.bookingRight,
+.scheduleRight {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.bookingRight strong,
+.scheduleRight strong {
+  margin-bottom: 4px;
+}
+
+.bookingRight span {
+  display: inline-block;
+
+  padding: 3px 7px;
+
+  border-radius: 4px;
+
+  background: #eff6ff;
+  color: #2563eb;
+
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.scheduleRight span {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+@media (max-width: 1200px) {
+  .statsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .pageHeader h2 {
+    font-size: 24px;
+  }
+
+  .bookingItem,
+  .scheduleItem {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bookingRight,
+  .scheduleRight {
+    text-align: left;
+  }
+}

@@ -1,0 +1,1249 @@
+/* =========================================================
+   PAYMENT PAGE
+========================================================= */
+
+.page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #172033;
+
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   CONTAINER
+========================================================= */
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.headerSection {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e7ee;
+  padding: 30px 0 34px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin: 0 0 26px;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+
+  color: #1769c2;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.backButton:hover {
+  color: #0d56a5;
+}
+
+.backButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.backButton svg {
+  font-size: 13px;
+}
+
+.heading {
+  max-width: 760px;
+}
+
+.heading > span {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #1769c2;
+
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+
+  letter-spacing: 1.6px;
+}
+
+.heading h1 {
+  margin: 0;
+
+  color: #111827;
+
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 750;
+
+  letter-spacing: -0.6px;
+}
+
+.heading p {
+  margin: 10px 0 0;
+
+  color: #596579;
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.paymentSection {
+  padding: 34px 0 70px;
+}
+
+.layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    430px;
+
+  align-items: start;
+
+  gap: 28px;
+}
+
+.leftColumn {
+  min-width: 0;
+}
+
+/* =========================================================
+   PAYMENT CARD
+========================================================= */
+
+.card {
+  width: 100%;
+
+  padding: 30px;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe5ec;
+  border-radius: 14px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.03),
+    0 10px 28px rgba(15, 23, 42, 0.035);
+}
+
+/* =========================================================
+   PAYMENT CARD HEADER
+========================================================= */
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding-bottom: 23px;
+
+  border-bottom: 1px solid #e5e9ef;
+}
+
+.cardHeader > div:first-child {
+  min-width: 0;
+}
+
+.cardHeader span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #1769c2;
+
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+
+  letter-spacing: 1.4px;
+}
+
+.cardHeader h2 {
+  margin: 0;
+
+  color: #111827;
+
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.cardHeader p {
+  margin: 8px 0 0;
+
+  color: #596579;
+
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.paymentIcon {
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: 1px solid #d4e4f3;
+  border-radius: 10px;
+
+  background: #eef6fd;
+
+  color: #1769c2;
+
+  font-size: 17px;
+}
+
+/* =========================================================
+   PAYMENT METHODS
+========================================================= */
+
+.methods {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 14px;
+
+  margin-top: 26px;
+}
+
+.method,
+.selectedMethod {
+  position: relative;
+
+  width: 100%;
+  min-height: 92px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 17px 50px 17px 17px;
+
+  border-radius: 11px;
+
+  font-family: inherit;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.method {
+  border: 1px solid #d9e1e9;
+
+  background: #ffffff;
+
+  color: #172033;
+}
+
+.method:hover {
+  border-color: #a9c9e8;
+
+  background: #f9fbfd;
+
+  transform: translateY(-1px);
+
+  box-shadow: 0 4px 12px rgba(23, 105, 194, 0.05);
+}
+
+.method:disabled,
+.selectedMethod:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+.selectedMethod {
+  border: 1px solid #1769c2;
+
+  background: #f0f7ff;
+
+  box-shadow:
+    0 0 0 1px #1769c2,
+    0 5px 16px rgba(23, 105, 194, 0.08);
+}
+
+.methodIcon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #edf5fd;
+
+  color: #1769c2;
+
+  font-size: 15px;
+}
+
+.methodText {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.methodText strong {
+  color: #172033;
+
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.methodText span {
+  color: #596579;
+
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.checkIcon {
+  position: absolute;
+
+  top: 50%;
+  right: 16px;
+
+  width: 22px;
+  height: 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transform: translateY(-50%);
+
+  border-radius: 50%;
+
+  background: #1769c2;
+
+  color: #ffffff;
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.error {
+  margin-top: 20px;
+
+  padding: 14px 16px;
+
+  border: 1px solid #efcaca;
+  border-radius: 9px;
+
+  background: #fff7f7;
+
+  color: #a83232;
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   SECURITY BOX
+========================================================= */
+
+.security {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  margin-top: 24px;
+  padding: 16px 17px;
+
+  border: 1px solid #d8e5f1;
+  border-radius: 10px;
+
+  background: #f5f9fd;
+}
+
+.securityIcon {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 8px;
+
+  background: #e8f2fb;
+
+  color: #1769c2;
+
+  font-size: 13px;
+}
+
+.security > div:nth-child(2) {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.security strong {
+  color: #172033;
+
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.security span {
+  color: #596579;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.securityShield {
+  margin-left: auto;
+
+  flex-shrink: 0;
+
+  color: #1769c2;
+
+  font-size: 16px;
+}
+
+/* =========================================================
+   BOOKING SUMMARY
+========================================================= */
+
+.summaryCard {
+  position: sticky;
+  top: 24px;
+
+  width: 100%;
+
+  padding: 25px;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe5ec;
+  border-radius: 14px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.03),
+    0 10px 28px rgba(15, 23, 42, 0.035);
+}
+
+/* =========================================================
+   SUMMARY HEADER
+========================================================= */
+
+.summaryHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  padding-bottom: 19px;
+
+  border-bottom: 1px solid #e3e8ee;
+}
+
+.summaryHeader > div:first-child {
+  min-width: 0;
+}
+
+.summaryHeader > div:first-child > span {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #1769c2;
+
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+}
+
+.summaryHeader h2 {
+  margin: 0;
+
+  color: #111827;
+
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.summaryIcon {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: 1px solid #d5e4f3;
+  border-radius: 9px;
+
+  background: #eef6fd;
+
+  color: #1769c2;
+
+  font-size: 14px;
+}
+
+/* =========================================================
+   JOURNEY BLOCK
+========================================================= */
+
+.journeyBlock {
+  margin-top: 20px;
+
+  padding: 19px;
+
+  border: 1px solid #dce3eb;
+  border-radius: 12px;
+
+  background: #fbfcfe;
+}
+
+/* =========================================================
+   JOURNEY HEADER
+========================================================= */
+
+.journeyTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 17px;
+  padding-bottom: 13px;
+
+  border-bottom: 1px solid #e1e6ec;
+}
+
+.journeyTitle span {
+  min-width: 0;
+
+  color: #1769c2;
+
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 800;
+
+  letter-spacing: 0.8px;
+}
+
+.journeyTitle strong {
+  flex-shrink: 0;
+
+  margin-left: auto;
+  padding-left: 20px;
+
+  color: #172033;
+
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 750;
+
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   OPERATOR
+========================================================= */
+
+.operator {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.busIcon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #edf5fd;
+
+  color: #1769c2;
+
+  font-size: 15px;
+}
+
+.operator > div:last-child {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.operator strong {
+  overflow: hidden;
+
+  color: #111827;
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operator span {
+  color: #596579;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   ROUTE
+========================================================= */
+
+.route {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    34px
+    minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 17px;
+  padding: 15px;
+
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+
+  background: #ffffff;
+}
+
+.routePoint {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.routePoint span {
+  color: #667085;
+
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  letter-spacing: 0.8px;
+}
+
+.routePoint strong {
+  overflow: hidden;
+
+  color: #111827;
+
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #667085;
+
+  font-size: 13px;
+}
+
+/* =========================================================
+   TIME GRID
+========================================================= */
+
+.timeGrid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 1px;
+
+  margin-top: 12px;
+
+  overflow: hidden;
+
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+
+  background: #dce3eb;
+}
+
+.timeGrid > div {
+  padding: 13px;
+
+  background: #ffffff;
+}
+
+.timeGrid span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #667085;
+
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  letter-spacing: 0.5px;
+}
+
+.timeGrid strong {
+  color: #111827;
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* =========================================================
+   DETAILS
+========================================================= */
+
+.details {
+  margin-top: 12px;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  padding: 11px 0;
+
+  border-bottom: 1px solid #e5e9ee;
+}
+
+.detail:last-child {
+  border-bottom: 0;
+}
+
+.detail span {
+  color: #667085;
+
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.detail strong {
+  color: #172033;
+
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 700;
+
+  word-break: break-word;
+}
+
+.detail small {
+  color: #596579;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   JOURNEY FARE
+========================================================= */
+
+.legFare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-top: 12px;
+  padding-top: 14px;
+
+  border-top: 1px dashed #cbd4df;
+}
+
+.legFare span {
+  color: #596579;
+
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.legFare strong {
+  flex-shrink: 0;
+
+  margin-left: auto;
+  padding-left: 20px;
+
+  color: #172033;
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 750;
+
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   TOTAL
+========================================================= */
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  margin-top: 22px;
+  padding-top: 20px;
+
+  border-top: 2px solid #d7dee7;
+}
+
+.total span {
+  color: #172033;
+
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.total strong {
+  flex-shrink: 0;
+
+  margin-left: auto;
+  padding-left: 24px;
+
+  color: #1769c2;
+
+  font-size: 24px;
+  line-height: 1.3;
+  font-weight: 800;
+
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   CONFIRM BUTTON
+========================================================= */
+
+.confirmButton {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  margin-top: 20px;
+  padding: 15px 18px;
+
+  border: 0;
+  border-radius: 9px;
+
+  background: #1769c2;
+
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.confirmButton:hover {
+  background: #1258a5;
+
+  box-shadow: 0 6px 18px rgba(23, 105, 194, 0.2);
+}
+
+.confirmButton:active {
+  transform: translateY(1px);
+}
+
+.confirmButton:disabled {
+  background: #9eb6ce;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+
+  transform: none;
+}
+
+.confirmButton svg {
+  font-size: 12px;
+}
+
+.terms {
+  margin: 11px 0 0;
+
+  color: #667085;
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+/* =========================================================
+   EMPTY PAGE
+========================================================= */
+
+.emptyPage {
+  min-height: 70vh;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 32px;
+
+  text-align: center;
+}
+
+.emptyPage h2 {
+  margin: 0 0 10px;
+
+  color: #111827;
+
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.emptyPage p {
+  max-width: 480px;
+
+  margin: 0;
+
+  color: #596579;
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.emptyPage button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  margin-top: 24px;
+  padding: 14px 22px;
+
+  border: 0;
+  border-radius: 9px;
+
+  background: #1769c2;
+
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.emptyPage button:hover {
+  background: #1258a5;
+}
+
+/* =========================================================
+   LARGE TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+  .container {
+    padding: 0 24px;
+  }
+
+  .layout {
+    grid-template-columns:
+      minmax(0, 1fr)
+      390px;
+
+    gap: 22px;
+  }
+
+  .card {
+    padding: 25px;
+  }
+
+  .summaryCard {
+    padding: 21px;
+  }
+}
+
+/* =========================================================
+   TABLET / STACK
+========================================================= */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryCard {
+    position: static;
+  }
+
+  .leftColumn {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .container {
+    padding: 0 18px;
+  }
+
+  .headerSection {
+    padding: 24px 0 28px;
+  }
+
+  .heading h1 {
+    font-size: 29px;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .paymentSection {
+    padding: 22px 0 45px;
+  }
+
+  .card,
+  .summaryCard {
+    padding: 20px;
+    border-radius: 11px;
+  }
+
+  .methods {
+    grid-template-columns: 1fr;
+  }
+
+  .method,
+  .selectedMethod {
+    min-height: 86px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 500px) {
+  .container {
+    padding: 0 15px;
+  }
+
+  .heading h1 {
+    font-size: 26px;
+  }
+
+  .heading p {
+    font-size: 13px;
+  }
+
+  .card,
+  .summaryCard {
+    padding: 17px;
+  }
+
+  .cardHeader h2,
+  .summaryHeader h2 {
+    font-size: 20px;
+  }
+
+  .journeyBlock {
+    padding: 16px;
+  }
+
+  .journeyTitle {
+    gap: 12px;
+  }
+
+  .journeyTitle span {
+    font-size: 10px;
+  }
+
+  .journeyTitle strong {
+    font-size: 13px;
+  }
+
+  .route {
+    padding: 13px;
+  }
+
+  .routePoint strong {
+    font-size: 13px;
+  }
+
+  .total strong {
+    font-size: 21px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .heading h1 {
+    font-size: 24px;
+  }
+
+  .card,
+  .summaryCard {
+    padding: 15px;
+  }
+
+  .journeyTitle {
+    align-items: flex-start;
+  }
+
+  .route {
+    grid-template-columns: 1fr;
+  }
+
+  .routeArrow {
+    justify-content: flex-start;
+
+    padding-left: 4px;
+
+    transform: rotate(90deg);
+  }
+
+  .timeGrid {
+    grid-template-columns: 1fr;
+  }
+}

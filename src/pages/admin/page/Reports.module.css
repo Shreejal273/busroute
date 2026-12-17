@@ -1,0 +1,620 @@
+.page {
+  min-height: 100%;
+  padding: 36px;
+  background: #f5f7fb;
+  color: #0f172a;
+}
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 6px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.pageHeader h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.pageHeader p {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.headerIcon {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 20px;
+}
+
+/* =========================
+   ERROR
+========================= */
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.error > svg {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.error div {
+  flex: 1;
+}
+
+.error strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.error p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.error button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.error button:hover {
+  background: #b91c1c;
+}
+
+/* =========================
+   FILTER CARD
+========================= */
+
+.filterCard {
+  margin-bottom: 24px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.filterHeader {
+  margin-bottom: 20px;
+}
+
+.filterHeader > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.filterHeader svg {
+  margin-top: 3px;
+  color: #2563eb;
+  font-size: 18px;
+}
+
+.filterHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.filterHeader p {
+  margin: 3px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(170px, 1fr) auto auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filterGroup label {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filterGroup input {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.filterGroup input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.applyButton,
+.resetButton {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.applyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  background: #2563eb;
+  color: white;
+}
+
+.applyButton:hover {
+  background: #1d4ed8;
+}
+
+.resetButton {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+}
+
+.resetButton:hover {
+  background: #f8fafc;
+}
+
+.updated {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* =========================
+   STAT CARDS
+========================= */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.statCard {
+  min-width: 0;
+  padding: 18px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.statIcon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.statCard span {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.statCard strong {
+  display: block;
+  color: #0f172a;
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+/* =========================
+   SECONDARY STATS
+========================= */
+
+.secondaryStats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.secondaryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: white;
+}
+
+.secondaryCard span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.secondaryCard strong {
+  color: #0f172a;
+  font-size: 16px;
+}
+
+/* =========================
+   GENERAL CARD
+========================= */
+
+.card {
+  margin-bottom: 24px;
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.cardHeader {
+  margin-bottom: 22px;
+}
+
+.cardHeader > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cardHeader svg {
+  margin-top: 3px;
+  color: #2563eb;
+  font-size: 18px;
+}
+
+.cardHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.cardHeader p {
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* =========================
+   REVENUE CHART
+========================= */
+
+.revenueChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  height: 320px;
+  padding: 20px 10px 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.chartColumn {
+  flex: 1 0 52px;
+  min-width: 52px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.chartValue {
+  min-height: 18px;
+  margin-bottom: 7px;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.chartBarArea {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chartBar {
+  width: min(34px, 70%);
+  min-height: 0;
+  border-radius: 7px 7px 0 0;
+  background: #2563eb;
+  transition: height 0.3s ease;
+}
+
+.chartBar:hover {
+  background: #1d4ed8;
+}
+
+.chartLabel {
+  min-height: 32px;
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(-35deg);
+  transform-origin: center top;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  padding: 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  font-size: 13px;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td strong {
+  color: #0f172a;
+}
+
+.routeName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.routeName span {
+  color: #94a3b8;
+}
+
+/* =========================
+   OCCUPANCY
+========================= */
+
+.occupancy {
+  min-width: 130px;
+}
+
+.occupancyHeader {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 5px;
+}
+
+.occupancyHeader span {
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.occupancyTrack {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e2e8f0;
+}
+
+.occupancyBar {
+  height: 100%;
+  border-radius: inherit;
+  background: #2563eb;
+  transition: width 0.3s ease;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* =========================
+   LOADING
+========================= */
+
+.loading {
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+}
+
+.loading p {
+  margin-top: 12px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  font-size: 22px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1200px) {
+  .statsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 24px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .applyButton,
+  .resetButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 16px;
+  }
+
+  .pageHeader h1 {
+    font-size: 28px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .secondaryStats {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .revenueChart {
+    height: 280px;
+  }
+}
+
+@media (max-width: 450px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    padding: 15px;
+  }
+}
