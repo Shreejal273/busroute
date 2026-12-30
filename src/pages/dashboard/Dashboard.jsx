@@ -16,6 +16,7 @@ import styles from "./Dashboard.module.css";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const API_URL = "http://localhost:5000";
+const APP_TIMEZONE = "Asia/Kathmandu";
 
 function normalizeStatus(status) {
   return String(status || "")
@@ -241,6 +242,30 @@ function getLegDateTime(leg, useArrival = false) {
   return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
 
+function getTodayDate() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
+function getLegTripStatus(leg) {
+  return normalizeStatus(
+    leg?.operation_status ||
+      leg?.operationStatus ||
+      leg?.trip_status ||
+      leg?.tripStatus,
+  );
+}
+
 function isCancelledBooking(booking) {
   const status = normalizeStatus(booking?.booking_status);
 
@@ -278,10 +303,20 @@ function getAllJourneys(bookings) {
 }
 
 function getUpcomingJourneys(bookings) {
-  const now = Date.now();
+  const today = getTodayDate();
 
   return getAllJourneys(bookings)
-    .filter((journey) => journey.departureDateTime.getTime() >= now)
+    .filter((journey) => {
+      const travelDate = String(getTravelDate(journey.leg)).slice(0, 10);
+      const tripStatus = getLegTripStatus(journey.leg);
+
+      return (
+        travelDate >= today &&
+        tripStatus !== "completed" &&
+        tripStatus !== "cancelled" &&
+        tripStatus !== "canceled"
+      );
+    })
     .sort(
       (a, b) => a.departureDateTime.getTime() - b.departureDateTime.getTime(),
     );
@@ -573,6 +608,10 @@ export default function Dashboard() {
   const upcomingBooking = upcomingJourney?.booking || null;
   const upcomingLeg = upcomingJourney?.leg || null;
 
+  const isTodayJourney =
+    upcomingLeg &&
+    String(getTravelDate(upcomingLeg)).slice(0, 10) === getTodayDate();
+
   const recentBookings = useMemo(() => {
     return [...bookings]
       .sort((a, b) => {
@@ -727,7 +766,7 @@ export default function Dashboard() {
           <div className={styles.sectionHeader}>
             <div>
               <span className={styles.eyebrow}>NEXT JOURNEY</span>
-              <h2>Upcoming Trip</h2>
+              <h2>{isTodayJourney ? "Today's Trip" : "Upcoming Trip"}</h2>
             </div>
 
             {upcomingBooking && (

@@ -98,11 +98,6 @@ export default function AdminLayout() {
             <FaBell />
             <span>Notifications</span>
           </NavLink>
-
-          <NavLink to="/admin/tracking" className={navClass}>
-            <FaMapMarkedAlt />
-            <span>Tracking</span>
-          </NavLink>
         </nav>
 
         <button

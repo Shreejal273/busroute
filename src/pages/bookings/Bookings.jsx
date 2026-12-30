@@ -25,33 +25,24 @@ export default function Bookings() {
 
   const [bookings, setBookings] = useState([]);
   const [removedBookingIds, setRemovedBookingIds] = useState([]);
-  const [activeFilter, setActiveFilter] = useState("upcoming");
+  const [activeFilter, setActiveFilter] = useState("today");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancellingId, setCancellingId] = useState(null);
   const [confirmAction, setConfirmAction] = useState(null);
   const [actionMessage, setActionMessage] = useState(null);
 
-  const removedStorageKey = useMemo(() => {
-    return `busroute_removed_bookings_${user?.username || "guest"}`;
-  }, [user?.username]);
+  const removedStorageKey = useMemo(
+    () => `busroute_removed_bookings_${user?.username || "guest"}`,
+    [user?.username],
+  );
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem(removedStorageKey);
+      const parsed = stored ? JSON.parse(stored) : [];
 
-      if (!stored) {
-        setRemovedBookingIds([]);
-        return;
-      }
-
-      const parsed = JSON.parse(stored);
-
-      if (Array.isArray(parsed)) {
-        setRemovedBookingIds(parsed.map(Number));
-      } else {
-        setRemovedBookingIds([]);
-      }
+      setRemovedBookingIds(Array.isArray(parsed) ? parsed.map(Number) : []);
     } catch {
       setRemovedBookingIds([]);
     }
@@ -119,16 +110,17 @@ export default function Bookings() {
     );
   }, [bookings, removedBookingIds]);
 
+  const normalizeStatus = (status) =>
+    String(status || "")
+      .trim()
+      .toLowerCase();
+
   const formatDate = (date) => {
-    if (!date) {
-      return "Not available";
-    }
+    if (!date) return "Not available";
 
     const value = new Date(`${String(date).slice(0, 10)}T00:00:00`);
 
-    if (Number.isNaN(value.getTime())) {
-      return String(date);
-    }
+    if (Number.isNaN(value.getTime())) return String(date);
 
     return value.toLocaleDateString("en-US", {
       weekday: "short",
@@ -139,9 +131,7 @@ export default function Bookings() {
   };
 
   const formatTime = (time) => {
-    if (!time) {
-      return "Not available";
-    }
+    if (!time) return "Not available";
 
     const [hours, minutes] = String(time).split(":").map(Number);
 
@@ -150,7 +140,6 @@ export default function Bookings() {
     }
 
     const date = new Date();
-
     date.setHours(hours, minutes, 0, 0);
 
     return date.toLocaleTimeString("en-US", {
@@ -159,34 +148,23 @@ export default function Bookings() {
     });
   };
 
-  const normalizeStatus = (status) => {
-    return String(status || "")
-      .trim()
-      .toLowerCase();
-  };
-
   const getStatusLabel = (status) => {
     const normalized = normalizeStatus(status);
 
-    if (normalized === "confirmed") {
-      return "Confirmed";
-    }
+    if (normalized === "confirmed") return "Confirmed";
 
-    if (normalized === "cancelled" || normalized === "canceled") {
+    if (
+      normalized === "cancelled" ||
+      normalized === "canceled" ||
+      normalized === "refunded"
+    ) {
       return "Cancelled";
     }
 
-    if (normalized === "completed") {
-      return "Completed";
-    }
-
-    if (normalized === "pending") {
-      return "Pending";
-    }
-
-    if (normalized === "paid") {
-      return "Paid";
-    }
+    if (normalized === "completed") return "Completed";
+    if (normalized === "in_progress") return "In Progress";
+    if (normalized === "pending") return "Pending";
+    if (normalized === "paid") return "Paid";
 
     return status || "Unknown";
   };
@@ -198,7 +176,11 @@ export default function Bookings() {
       return Bookingscss.confirmed;
     }
 
-    if (normalized === "cancelled" || normalized === "canceled") {
+    if (
+      normalized === "cancelled" ||
+      normalized === "canceled" ||
+      normalized === "refunded"
+    ) {
       return Bookingscss.cancelled;
     }
 
@@ -206,7 +188,7 @@ export default function Bookings() {
       return Bookingscss.completed;
     }
 
-    if (normalized === "pending") {
+    if (normalized === "pending" || normalized === "in_progress") {
       return Bookingscss.pending;
     }
 
@@ -220,9 +202,7 @@ export default function Bookings() {
       return true;
     }
 
-    if (booking.return_leg) {
-      return true;
-    }
+    if (booking.return_leg) return true;
 
     if (Array.isArray(booking.legs) && booking.legs.length > 1) {
       return true;
@@ -279,6 +259,7 @@ export default function Bookings() {
       dropoff_address:
         booking.dropoff_address || booking.departure_dropoff_address || null,
       fare: booking.fare || booking.departure_fare || null,
+      trip_status: booking.trip_status || "not_started",
     };
 
     const hasReturn =
@@ -287,9 +268,7 @@ export default function Bookings() {
       booking.return_origin ||
       booking.return_destination;
 
-    if (!hasReturn) {
-      return [departureLeg];
-    }
+    if (!hasReturn) return [departureLeg];
 
     const returnLeg = {
       leg_type: "return",
@@ -310,15 +289,14 @@ export default function Bookings() {
       dropoff_time: booking.return_dropoff_time || null,
       dropoff_address: booking.return_dropoff_address || null,
       fare: booking.return_fare || null,
+      trip_status: booking.return_trip_status || "not_started",
     };
 
     return [departureLeg, returnLeg];
   };
 
   const getLegSeats = (leg) => {
-    if (!leg) {
-      return [];
-    }
+    if (!leg) return [];
 
     if (Array.isArray(leg.seats)) {
       return leg.seats;
@@ -330,13 +308,11 @@ export default function Bookings() {
 
     if (Array.isArray(leg.booking_seats)) {
       return leg.booking_seats
-        .map((seat) => {
-          if (typeof seat === "object") {
-            return seat.seat_number || seat.seatNumber || seat.number;
-          }
-
-          return seat;
-        })
+        .map((seat) =>
+          typeof seat === "object"
+            ? seat.seat_number || seat.seatNumber || seat.number
+            : seat,
+        )
         .filter(Boolean);
     }
 
@@ -364,13 +340,11 @@ export default function Bookings() {
   };
 
   const getLegTimestamp = (leg, useArrival = false) => {
-    if (!leg?.travel_date) {
-      return 0;
-    }
+    if (!leg?.travel_date) return 0;
 
     const time = useArrival
-      ? leg?.arrival_time || leg?.departure_time || "23:59"
-      : leg?.departure_time || "23:59";
+      ? leg.arrival_time || leg.departure_time || "23:59"
+      : leg.departure_time || "23:59";
 
     const timestamp = new Date(
       `${String(leg.travel_date).slice(0, 10)}T${String(time).slice(0, 8)}`,
@@ -379,107 +353,67 @@ export default function Bookings() {
     return Number.isNaN(timestamp) ? 0 : timestamp;
   };
 
-  const getBookingCreatedTimestamp = (booking) => {
-    const value = booking?.booking_date || booking?.bookingDate || null;
+  const getLegEndOfDay = (leg) => {
+    if (!leg?.travel_date) return 0;
 
-    if (!value) {
-      return 0;
-    }
+    const timestamp = new Date(
+      `${String(leg.travel_date).slice(0, 10)}T23:59:59.999`,
+    ).getTime();
+
+    return Number.isNaN(timestamp) ? 0 : timestamp;
+  };
+
+  const getBookingCreatedTimestamp = (booking) => {
+    const value = booking?.booking_date || booking?.bookingDate;
+
+    if (!value) return 0;
 
     const timestamp = new Date(value).getTime();
 
     return Number.isNaN(timestamp) ? 0 : timestamp;
   };
 
+  const getTodayDate = () => {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const getLegDate = (leg) => {
+    if (!leg?.travel_date) return "";
+
+    return String(leg.travel_date).slice(0, 10);
+  };
+
   const getUpcomingTimestamp = (booking) => {
-    const legs = getBookingLegs(booking);
-
-    if (!legs.length) {
-      return 0;
-    }
-
     const now = Date.now();
 
-    const futureTimestamps = legs
-      .map((leg) => getLegTimestamp(leg, false))
+    const timestamps = getBookingLegs(booking)
+      .filter((leg) => normalizeStatus(leg.trip_status) !== "completed")
+      .map((leg) => getLegTimestamp(leg))
       .filter((timestamp) => timestamp > now);
 
-    if (!futureTimestamps.length) {
-      return 0;
-    }
+    return timestamps.length ? Math.min(...timestamps) : 0;
+  };
 
-    return Math.min(...futureTimestamps);
+  const getLatestTravelTimestamp = (booking) => {
+    const timestamps = getBookingLegs(booking)
+      .map(getLegEndOfDay)
+      .filter((timestamp) => timestamp > 0);
+
+    return timestamps.length ? Math.max(...timestamps) : 0;
   };
 
   const getCompletedTimestamp = (booking) => {
-    const legs = getBookingLegs(booking);
-
-    if (!legs.length) {
-      return 0;
-    }
-
-    const now = Date.now();
-
-    const completedTimestamps = legs
+    const timestamps = getBookingLegs(booking)
       .map((leg) => getLegTimestamp(leg, true))
-      .filter((timestamp) => timestamp > 0 && timestamp < now);
+      .filter((timestamp) => timestamp > 0);
 
-    if (!completedTimestamps.length) {
-      return 0;
-    }
-
-    return Math.max(...completedTimestamps);
-  };
-
-  const isBookingUpcoming = (booking) => {
-    const status = normalizeStatus(booking.booking_status);
-
-    if (
-      status === "cancelled" ||
-      status === "canceled" ||
-      status === "completed" ||
-      status === "refunded"
-    ) {
-      return false;
-    }
-
-    const legs = getBookingLegs(booking);
-
-    if (!legs.length) {
-      return status === "confirmed" || status === "pending";
-    }
-
-    return getUpcomingTimestamp(booking) > 0;
-  };
-
-  const isBookingCompleted = (booking) => {
-    const status = normalizeStatus(booking.booking_status);
-
-    if (status === "completed") {
-      return true;
-    }
-
-    if (
-      status === "cancelled" ||
-      status === "canceled" ||
-      status === "refunded"
-    ) {
-      return false;
-    }
-
-    const legs = getBookingLegs(booking);
-
-    if (!legs.length) {
-      return false;
-    }
-
-    const now = Date.now();
-
-    return legs.every((leg) => {
-      const arrivalTimestamp = getLegTimestamp(leg, true);
-
-      return arrivalTimestamp > 0 && arrivalTimestamp < now;
-    });
+    return timestamps.length ? Math.max(...timestamps) : 0;
   };
 
   const isBookingCancelled = (booking) => {
@@ -490,14 +424,81 @@ export default function Bookings() {
     );
   };
 
+  const isBookingCompleted = (booking) => {
+    if (isBookingCancelled(booking)) return false;
+
+    const legs = getBookingLegs(booking);
+
+    const expectedLegCount = isRoundTripBooking(booking) ? 2 : 1;
+
+    if (legs.length !== expectedLegCount) {
+      return false;
+    }
+
+    return legs.every(
+      (leg) => normalizeStatus(leg.trip_status) === "completed",
+    );
+  };
+
+  const isActiveBooking = (booking) => {
+    const status = normalizeStatus(booking.booking_status);
+
+    return (
+      !isBookingCancelled(booking) &&
+      !isBookingCompleted(booking) &&
+      (status === "confirmed" || status === "pending")
+    );
+  };
+
+  const isBookingToday = (booking) => {
+    if (!isActiveBooking(booking)) return false;
+
+    const today = getTodayDate();
+
+    return getBookingLegs(booking).some((leg) => {
+      const tripStatus = normalizeStatus(leg.trip_status);
+
+      if (tripStatus === "completed") return false;
+
+      return getLegDate(leg) === today || tripStatus === "in_progress";
+    });
+  };
+
+  const isBookingUpcoming = (booking) => {
+    if (!isActiveBooking(booking)) return false;
+
+    const today = getTodayDate();
+
+    return getBookingLegs(booking).some((leg) => {
+      const tripStatus = normalizeStatus(leg.trip_status);
+      const travelDate = getLegDate(leg);
+
+      return tripStatus !== "completed" && travelDate && travelDate > today;
+    });
+  };
+
+  const isBookingInProgress = (booking) => {
+    if (isBookingCancelled(booking) || isBookingCompleted(booking)) {
+      return false;
+    }
+
+    const legs = getBookingLegs(booking);
+
+    return legs.some((leg) => {
+      const status = normalizeStatus(leg.trip_status);
+
+      return status === "in_progress" || status === "completed";
+    });
+  };
+
   const sortBookingsForFilter = (items) => {
     const sorted = [...items];
 
-    if (activeFilter === "upcoming") {
+    if (activeFilter === "today" || activeFilter === "upcoming") {
       return sorted.sort((a, b) => {
-        const first = getUpcomingTimestamp(a);
+        const first = getUpcomingTimestamp(a) || getLatestTravelTimestamp(a);
 
-        const second = getUpcomingTimestamp(b);
+        const second = getUpcomingTimestamp(b) || getLatestTravelTimestamp(b);
 
         if (first !== second) {
           return first - second;
@@ -510,7 +511,6 @@ export default function Bookings() {
     if (activeFilter === "completed") {
       return sorted.sort((a, b) => {
         const first = getCompletedTimestamp(a);
-
         const second = getCompletedTimestamp(b);
 
         if (first !== second) {
@@ -519,12 +519,6 @@ export default function Bookings() {
 
         return getBookingCreatedTimestamp(b) - getBookingCreatedTimestamp(a);
       });
-    }
-
-    if (activeFilter === "cancelled") {
-      return sorted.sort(
-        (a, b) => getBookingCreatedTimestamp(b) - getBookingCreatedTimestamp(a),
-      );
     }
 
     return sorted.sort(
@@ -537,6 +531,8 @@ export default function Bookings() {
 
     if (activeFilter === "all") {
       items = visibleBookings;
+    } else if (activeFilter === "today") {
+      items = visibleBookings.filter(isBookingToday);
     } else if (activeFilter === "upcoming") {
       items = visibleBookings.filter(isBookingUpcoming);
     } else if (activeFilter === "completed") {
@@ -548,22 +544,29 @@ export default function Bookings() {
     return sortBookingsForFilter(items);
   }, [visibleBookings, activeFilter]);
 
-  const upcomingCount = useMemo(() => {
-    return visibleBookings.filter(isBookingUpcoming).length;
-  }, [visibleBookings]);
+  const todayCount = useMemo(
+    () => visibleBookings.filter(isBookingToday).length,
+    [visibleBookings],
+  );
 
-  const completedCount = useMemo(() => {
-    return visibleBookings.filter(isBookingCompleted).length;
-  }, [visibleBookings]);
+  const upcomingCount = useMemo(
+    () => visibleBookings.filter(isBookingUpcoming).length,
+    [visibleBookings],
+  );
 
-  const cancelledCount = useMemo(() => {
-    return visibleBookings.filter(isBookingCancelled).length;
-  }, [visibleBookings]);
+  const completedCount = useMemo(
+    () => visibleBookings.filter(isBookingCompleted).length,
+    [visibleBookings],
+  );
+
+  const cancelledCount = useMemo(
+    () => visibleBookings.filter(isBookingCancelled).length,
+    [visibleBookings],
+  );
 
   const handleCancel = async (bookingId) => {
     try {
       setCancellingId(bookingId);
-
       setActionMessage(null);
 
       const response = await fetch(
@@ -626,13 +629,11 @@ export default function Bookings() {
   const handleRemove = (bookingId) => {
     const numericBookingId = Number(bookingId);
 
-    setRemovedBookingIds((currentIds) => {
-      if (currentIds.includes(numericBookingId)) {
-        return currentIds;
-      }
-
-      return [...currentIds, numericBookingId];
-    });
+    setRemovedBookingIds((currentIds) =>
+      currentIds.includes(numericBookingId)
+        ? currentIds
+        : [...currentIds, numericBookingId],
+    );
 
     setConfirmAction(null);
 
@@ -643,53 +644,30 @@ export default function Bookings() {
   };
 
   const buildConfirmationLeg = (leg) => {
-    if (!leg) {
-      return null;
-    }
-
-    const seats = getLegSeats(leg);
+    if (!leg) return null;
 
     return {
       bus: {
         operator: leg.operator_name || leg.operator || "Bus Operator",
-
         operator_name: leg.operator_name || leg.operator || "Bus Operator",
-
         busNumber: leg.bus_number || leg.busNumber || "",
-
         bus_number: leg.bus_number || leg.busNumber || "",
-
         type: leg.bus_type || leg.type || "Bus",
-
         bus_type: leg.bus_type || leg.type || "Bus",
       },
-
       scheduleId: leg.schedule_id || null,
-
       from: leg.origin || "",
-
       to: leg.destination || "",
-
       departureDate: leg.travel_date || "",
-
       departureTime: leg.departure_time || "",
-
       arrivalTime: leg.arrival_time || "",
-
-      selectedSeats: seats,
-
+      selectedSeats: getLegSeats(leg),
       totalFare: Number(leg.fare) || 0,
-
       pickupPoint: leg.pickup_point || "",
-
       pickupAddress: leg.pickup_address || "",
-
       pickupTime: leg.pickup_time || "",
-
       dropoffPoint: leg.dropoff_point || "",
-
       dropoffAddress: leg.dropoff_address || "",
-
       dropoffTime: leg.dropoff_time || "",
     };
   };
@@ -700,13 +678,9 @@ export default function Bookings() {
     navigate("/booking-confirmation", {
       state: {
         bookingId: booking.booking_id,
-
         tripType: isRoundTripBooking(booking) ? "roundtrip" : "oneway",
-
         paymentMethod: booking.payment_method || "esewa",
-
         totalFare: Number(booking.total_fare) || 0,
-
         passenger: {
           fullName:
             booking.passenger_name ||
@@ -715,7 +689,6 @@ export default function Bookings() {
             booking.passenger?.fullName ||
             booking.passenger?.name ||
             "",
-
           mobile:
             booking.passenger_mobile ||
             booking.mobile ||
@@ -723,16 +696,13 @@ export default function Bookings() {
             booking.phone ||
             booking.passenger?.mobile ||
             "",
-
           email:
             booking.passenger_email ||
             booking.email ||
             booking.passenger?.email ||
             "",
         },
-
         departureLeg: buildConfirmationLeg(legs[0]),
-
         returnLeg: isRoundTripBooking(booking)
           ? buildConfirmationLeg(legs[1])
           : null,
@@ -786,7 +756,6 @@ export default function Bookings() {
 
                   <div>
                     <span>Total Bookings</span>
-
                     <strong>{visibleBookings.length}</strong>
                   </div>
                 </div>
@@ -796,7 +765,6 @@ export default function Bookings() {
 
                   <div>
                     <span>Upcoming Trips</span>
-
                     <strong>{upcomingCount}</strong>
                   </div>
                 </div>
@@ -806,7 +774,6 @@ export default function Bookings() {
 
                   <div>
                     <span>Completed</span>
-
                     <strong>{completedCount}</strong>
                   </div>
                 </div>
@@ -816,56 +783,54 @@ export default function Bookings() {
 
                   <div>
                     <span>Cancelled</span>
-
                     <strong>{cancelledCount}</strong>
                   </div>
                 </div>
               </div>
 
               <div className={Bookingscss.filterBar}>
-                <button
-                  type="button"
-                  className={
-                    activeFilter === "upcoming" ? Bookingscss.activeFilter : ""
-                  }
-                  onClick={() => setActiveFilter("upcoming")}
-                >
-                  Upcoming
-                  <span>{upcomingCount}</span>
-                </button>
+                {[
+                  {
+                    key: "today",
+                    label: "Today",
+                    count: todayCount,
+                  },
+                  {
+                    key: "upcoming",
+                    label: "Upcoming",
+                    count: upcomingCount,
+                  },
+                  {
+                    key: "completed",
+                    label: "Completed",
+                    count: completedCount,
+                  },
+                  {
+                    key: "cancelled",
+                    label: "Cancelled",
+                    count: cancelledCount,
+                  },
+                  {
+                    key: "all",
+                    label: "All",
+                    count: visibleBookings.length,
+                  },
+                ].map((filter) => (
+                  <button
+                    key={filter.key}
+                    type="button"
+                    className={
+                      activeFilter === filter.key
+                        ? Bookingscss.activeFilter
+                        : ""
+                    }
+                    onClick={() => setActiveFilter(filter.key)}
+                  >
+                    {filter.label}
 
-                <button
-                  type="button"
-                  className={
-                    activeFilter === "completed" ? Bookingscss.activeFilter : ""
-                  }
-                  onClick={() => setActiveFilter("completed")}
-                >
-                  Completed
-                  <span>{completedCount}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={
-                    activeFilter === "cancelled" ? Bookingscss.activeFilter : ""
-                  }
-                  onClick={() => setActiveFilter("cancelled")}
-                >
-                  Cancelled
-                  <span>{cancelledCount}</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={
-                    activeFilter === "all" ? Bookingscss.activeFilter : ""
-                  }
-                  onClick={() => setActiveFilter("all")}
-                >
-                  All
-                  <span>{visibleBookings.length}</span>
-                </button>
+                    <span>{filter.count}</span>
+                  </button>
+                ))}
               </div>
 
               {visibleBookings.length === 0 && (
@@ -903,7 +868,6 @@ export default function Bookings() {
                     const legs = getBookingLegs(booking);
 
                     const departure = legs[0];
-
                     const returnLeg = legs[1];
 
                     const roundTrip = isRoundTripBooking(booking);
@@ -918,17 +882,31 @@ export default function Bookings() {
 
                     const upcoming = isBookingUpcoming(booking);
 
+                    const inProgress = isBookingInProgress(booking);
+
                     const canCancel =
-                      upcoming &&
                       !cancelled &&
                       !completed &&
-                      normalizeStatus(booking.booking_status) === "confirmed";
+                      !inProgress &&
+                      normalizeStatus(booking.booking_status) === "confirmed" &&
+                      legs.length > 0 &&
+                      legs.every((leg) => {
+                        const tripStatus = normalizeStatus(leg.trip_status);
+                        const departureTimestamp = getLegTimestamp(leg);
 
-                    const displayStatus = completed
-                      ? "completed"
-                      : cancelled
-                        ? "cancelled"
-                        : booking.booking_status;
+                        return (
+                          tripStatus !== "in_progress" &&
+                          tripStatus !== "completed" &&
+                          departureTimestamp > Date.now()
+                        );
+                      });
+                    const displayStatus = cancelled
+                      ? "cancelled"
+                      : completed
+                        ? "completed"
+                        : inProgress
+                          ? "in_progress"
+                          : booking.booking_status;
 
                     return (
                       <article
@@ -1030,7 +1008,7 @@ export default function Bookings() {
                               <span>Departure Seats</span>
 
                               <strong>
-                                {departureSeats.length > 0
+                                {departureSeats.length
                                   ? departureSeats.join(", ")
                                   : "N/A"}
                               </strong>
@@ -1079,7 +1057,7 @@ export default function Bookings() {
                                 <span>Seats</span>
 
                                 <strong>
-                                  {returnSeats.length > 0
+                                  {returnSeats.length
                                     ? returnSeats.join(", ")
                                     : "N/A"}
                                 </strong>

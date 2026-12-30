@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import QRCode from "react-qr-code";
-import L from "leaflet";
-
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-
-import "leaflet/dist/leaflet.css";
 
 import {
   FaArrowLeft,
@@ -24,10 +19,6 @@ import styles from "./BookingConfirmation.module.css";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const API_URL = "http://localhost:5000";
-
-// =====================================
-// NORMALIZE BOOKING DATA
-// =====================================
 
 function normalizeSeats(seats) {
   if (!Array.isArray(seats)) {
@@ -60,31 +51,67 @@ function normalizeLeg(leg) {
     leg.operatorName ||
     leg.bus_operator ||
     leg.busOperator ||
+    leg.bus?.operator ||
+    leg.bus?.operator_name ||
     "";
 
-  const busNumber = leg.busNumber || leg.bus_number || "";
-  const busType = leg.busType || leg.bus_type || leg.type || "";
+  const busNumber =
+    leg.busNumber ||
+    leg.bus_number ||
+    leg.bus?.busNumber ||
+    leg.bus?.bus_number ||
+    "";
+
+  const busType =
+    leg.busType ||
+    leg.bus_type ||
+    leg.type ||
+    leg.bus?.type ||
+    leg.bus?.bus_type ||
+    "";
 
   return {
     ...leg,
 
-    from: leg.from || leg.origin || leg.route_origin || leg.routeOrigin || "",
+    tripStatus:
+      leg.tripStatus ??
+      leg.trip_status ??
+      leg.operationStatus ??
+      leg.operation_status ??
+      leg.schedule?.trip_status ??
+      leg.schedule?.operation_status ??
+      "",
+
+    from:
+      leg.from ||
+      leg.origin ||
+      leg.route_origin ||
+      leg.routeOrigin ||
+      leg.route?.origin ||
+      "",
 
     to:
       leg.to ||
       leg.destination ||
       leg.route_destination ||
       leg.routeDestination ||
+      leg.route?.destination ||
       "",
 
     departureDate:
-      leg.departureDate || leg.travelDate || leg.travel_date || leg.date || "",
+      leg.departureDate ||
+      leg.travelDate ||
+      leg.travel_date ||
+      leg.date ||
+      leg.schedule?.travel_date ||
+      "",
 
     departureTime:
       leg.departureTime ||
       leg.departure_time ||
       leg.schedule_departure_time ||
       leg.scheduleDepartureTime ||
+      leg.schedule?.departure_time ||
       leg.time ||
       "",
 
@@ -93,6 +120,7 @@ function normalizeLeg(leg) {
       leg.arrival_time ||
       leg.schedule_arrival_time ||
       leg.scheduleArrivalTime ||
+      leg.schedule?.arrival_time ||
       "",
 
     selectedSeats: normalizeSeats(
@@ -149,17 +177,19 @@ function normalizeLeg(leg) {
 
     bus: {
       ...(leg.bus || {}),
-      operator: leg.bus?.operator || leg.bus?.operator_name || operator,
-      operator_name: leg.bus?.operator_name || leg.bus?.operator || operator,
-      busNumber: leg.bus?.busNumber || leg.bus?.bus_number || busNumber,
-      bus_number: leg.bus?.bus_number || leg.bus?.busNumber || busNumber,
-      type: leg.bus?.type || leg.bus?.bus_type || busType,
-      bus_type: leg.bus?.bus_type || leg.bus?.type || busType,
+      operator,
+      operator_name: operator,
+      busNumber,
+      bus_number: busNumber,
+      type: busType,
+      bus_type: busType,
     },
   };
 }
 
 function getDepartureFromApi(data) {
+  if (data?.departureLeg) return data.departureLeg;
+
   if (data?.departure) return data.departure;
 
   if (Array.isArray(data?.legs)) {
@@ -178,6 +208,8 @@ function getDepartureFromApi(data) {
 }
 
 function getReturnFromApi(data) {
+  if (data?.returnLeg) return data.returnLeg;
+
   if (data?.return) return data.return;
 
   if (Array.isArray(data?.legs)) {
@@ -194,325 +226,185 @@ function getReturnFromApi(data) {
 }
 
 function normalizeApiBooking(data) {
-  const departure = getDepartureFromApi(data);
-  const returnLeg = getReturnFromApi(data);
-  const passenger = data?.passenger || {};
+  const source = data?.booking || data;
+
+  const departure = getDepartureFromApi(data) || getDepartureFromApi(source);
+
+  const returnLeg = getReturnFromApi(data) || getReturnFromApi(source);
+
+  const passenger = data?.passenger || source?.passenger || {};
+
+  const passengerName =
+    passenger?.name ||
+    passenger?.fullName ||
+    passenger?.full_name ||
+    `${passenger?.firstName || ""} ${passenger?.lastName || ""}`.trim() ||
+    passenger?.username ||
+    source?.passenger_name ||
+    data?.passenger_name ||
+    "";
+
+  const passengerMobile =
+    passenger?.mobile ||
+    passenger?.mobileNumber ||
+    passenger?.phone ||
+    source?.passenger_mobile ||
+    data?.passenger_mobile ||
+    "";
+
+  const passengerEmail =
+    passenger?.email ||
+    passenger?.emailAddress ||
+    source?.passenger_email ||
+    data?.passenger_email ||
+    "";
 
   return {
-    bookingId: data?.bookingId ?? data?.booking_id,
+    ...source,
 
-    bookingStatus: data?.bookingStatus ?? data?.booking_status ?? "confirmed",
+    bookingId:
+      source?.bookingId ??
+      source?.booking_id ??
+      data?.bookingId ??
+      data?.booking_id,
+
+    bookingStatus:
+      source?.bookingStatus ?? source?.booking_status ?? "confirmed",
+
+    tripStatus:
+      data?.tripStatus ??
+      data?.trip_status ??
+      source?.tripStatus ??
+      source?.trip_status ??
+      "",
 
     tripType:
-      data?.tripType ?? data?.trip_type ?? (returnLeg ? "roundtrip" : "oneway"),
+      source?.tripType ??
+      source?.trip_type ??
+      (returnLeg ? "roundtrip" : "oneway"),
 
-    paymentMethod: data?.payment?.method ?? data?.payment_method ?? "esewa",
+    paymentMethod:
+      source?.payment?.method ??
+      source?.paymentMethod ??
+      source?.payment_method ??
+      "esewa",
 
-    paymentStatus: data?.payment?.status ?? data?.payment_status ?? "",
+    paymentStatus:
+      source?.payment?.status ??
+      source?.paymentStatus ??
+      source?.payment_status ??
+      "",
 
-    totalFare: data?.totalFare ?? data?.total_fare ?? 0,
+    totalFare: source?.totalFare ?? source?.total_fare ?? 0,
 
-    bookingDate: data?.bookingDate ?? data?.booking_date ?? "",
+    bookingDate: source?.bookingDate ?? source?.booking_date ?? "",
 
     passenger: {
-      name:
-        passenger?.name ||
-        passenger?.fullName ||
-        passenger?.full_name ||
-        `${passenger?.firstName || ""} ${passenger?.lastName || ""}`.trim() ||
-        passenger?.username ||
-        "",
-
-      fullName:
-        passenger?.fullName ||
-        passenger?.full_name ||
-        passenger?.name ||
-        `${passenger?.firstName || ""} ${passenger?.lastName || ""}`.trim() ||
-        passenger?.username ||
-        "",
-
-      mobile:
-        passenger?.mobile || passenger?.mobileNumber || passenger?.phone || "",
-
-      email: passenger?.email || passenger?.emailAddress || "",
+      ...passenger,
+      name: passengerName,
+      fullName: passengerName,
+      mobile: passengerMobile,
+      email: passengerEmail,
     },
 
     departureLeg: normalizeLeg(departure),
+
     returnLeg: normalizeLeg(returnLeg),
   };
 }
 
-// =====================================
-// BOOKING STATUS
-// =====================================
-
 function normalizeStatus(status) {
   return String(status || "")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
 }
 
-function getLegDateTime(leg, useArrival = false) {
-  if (!leg?.departureDate) return null;
+function getLegStatus(leg) {
+  if (!leg) return "";
 
-  const time = useArrival
-    ? leg?.arrivalTime || leg?.departureTime
-    : leg?.departureTime;
+  if (leg.historical_completed === true || leg.historicalCompleted === true) {
+    return "completed";
+  }
 
-  if (!time) return null;
-
-  const dateOnly = String(leg.departureDate).slice(0, 10);
-  const timeOnly = String(time).slice(0, 8);
-
-  const value = new Date(`${dateOnly}T${timeOnly}`);
-
-  return Number.isNaN(value.getTime()) ? null : value;
+  return normalizeStatus(
+    leg.tripStatus ||
+      leg.trip_status ||
+      leg.operationStatus ||
+      leg.operation_status ||
+      leg.schedule?.trip_status ||
+      leg.schedule?.operation_status,
+  );
 }
 
 function getDisplayStatus(booking) {
-  const backendStatus = normalizeStatus(
+  const bookingStatus = normalizeStatus(
     booking?.bookingStatus || booking?.booking_status,
   );
 
+  const backendTripStatus = normalizeStatus(
+    booking?.tripStatus || booking?.trip_status,
+  );
+
   if (
-    backendStatus === "cancelled" ||
-    backendStatus === "canceled" ||
-    backendStatus === "refunded"
+    bookingStatus === "cancelled" ||
+    bookingStatus === "canceled" ||
+    bookingStatus === "refunded"
   ) {
     return "cancelled";
   }
 
-  if (backendStatus === "completed") {
+  if (backendTripStatus === "completed") {
     return "completed";
   }
 
   const legs = [booking?.departureLeg, booking?.returnLeg].filter(Boolean);
 
-  if (legs.length === 0) return "confirmed";
+  const legStatuses = legs.map(getLegStatus);
 
-  const now = Date.now();
+  if (
+    legStatuses.length > 0 &&
+    legStatuses.every((status) => status === "completed")
+  ) {
+    return "completed";
+  }
 
-  const allJourneysFinished = legs.every((leg) => {
-    const arrivalDateTime = getLegDateTime(leg, true);
+  if (
+    backendTripStatus === "in_progress" ||
+    legStatuses.some((status) => status === "in_progress")
+  ) {
+    return "in_progress";
+  }
 
-    return arrivalDateTime ? arrivalDateTime.getTime() < now : false;
-  });
-
-  if (allJourneysFinished) return "completed";
+  if (bookingStatus === "completed" && legStatuses.every((status) => !status)) {
+    return "completed";
+  }
 
   return "confirmed";
 }
 
-// =====================================
-// PASSENGER LIVE TRACKING
-// =====================================
-
-function getTrackingScheduleId(leg) {
-  const id =
-    leg?.schedule_id ??
-    leg?.scheduleId ??
-    leg?.trip_schedule_id ??
-    leg?.tripScheduleId ??
-    leg?.schedule?.schedule_id ??
-    leg?.schedule?.scheduleId;
-
-  const numberId = Number(id);
-
-  return Number.isInteger(numberId) && numberId > 0 ? numberId : null;
-}
-
-const busMarkerIcon = L.icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-
-function RecenterTrackingMap({ position }) {
-  const map = useMap();
-
-  useEffect(() => {
-    map.setView(position, map.getZoom());
-  }, [map, position]);
-
-  return null;
-}
-
-function PassengerTracking({ bookingId, leg, token, title }) {
-  const scheduleId = getTrackingScheduleId(leg);
-
-  const [tracking, setTracking] = useState({
-    loading: true,
-    status: "",
-    message: "Checking bus location...",
-    location: null,
-    error: "",
-  });
-
-  useEffect(() => {
-    if (!bookingId || !scheduleId || !token) {
-      setTracking({
-        loading: false,
-        status: "unavailable",
-        message: !scheduleId
-          ? "Schedule ID is missing from this booking."
-          : "Unable to check tracking.",
-        location: null,
-        error: "",
-      });
-
-      return;
-    }
-
-    let active = true;
-    let timer;
-
-    const fetchLocation = async () => {
-      try {
-        const response = await fetch(
-          `${API_URL}/api/passenger/bookings/${bookingId}/schedules/${scheduleId}/location`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-          },
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to get bus location.");
-        }
-
-        if (!active) return;
-
-        setTracking({
-          loading: false,
-          status: data.trackingStatus || "",
-          message: data.message || "Bus location retrieved.",
-          location: data.location || null,
-          error: "",
-        });
-      } catch (error) {
-        if (!active) return;
-
-        setTracking((previous) => ({
-          ...previous,
-          loading: false,
-          error: error.message || "Unable to retrieve bus location.",
-        }));
-      } finally {
-        if (active) {
-          timer = setTimeout(fetchLocation, 10000);
-        }
-      }
-    };
-
-    fetchLocation();
-
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [bookingId, scheduleId, token]);
-
-  const latitude = Number(tracking.location?.latitude);
-  const longitude = Number(tracking.location?.longitude);
-
-  const hasLocation =
-    tracking.location !== null &&
-    Number.isFinite(latitude) &&
-    Number.isFinite(longitude) &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180;
-
-  return (
-    <section className={styles.journeyCard}>
-      <div className={styles.journeyHeader}>
-        <div>
-          <span className={styles.journeyLabel}>LIVE BUS TRACKING</span>
-          <h2>{title}</h2>
-        </div>
-
-        <FaMapMarkerAlt />
-      </div>
-
-      <p className={styles.trackingMessage}>
-        {tracking.error || tracking.message}
-      </p>
-
-      {hasLocation ? (
-        <>
-          <div className={styles.trackingMap}>
-            <MapContainer
-              center={[latitude, longitude]}
-              zoom={14}
-              scrollWheelZoom
-              style={{ width: "100%", height: "100%" }}
-            >
-              <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-
-              <RecenterTrackingMap position={[latitude, longitude]} />
-
-              <Marker position={[latitude, longitude]} icon={busMarkerIcon}>
-                <Popup>Current bus location</Popup>
-              </Marker>
-            </MapContainer>
-          </div>
-
-          <p className={styles.trackingUpdated}>
-            Last updated:{" "}
-            {tracking.location.recorded_at
-              ? new Date(tracking.location.recorded_at).toLocaleString()
-              : "Not available"}
-          </p>
-        </>
-      ) : (
-        <div className={styles.trackingWaiting}>
-          {tracking.loading
-            ? "Checking for the driver's GPS location..."
-            : tracking.error
-              ? "The bus location could not be retrieved."
-              : tracking.message}
-        </div>
-      )}
-
-      <p className={styles.trackingRefresh}>
-        Location checks automatically every 10 seconds.
-      </p>
-    </section>
-  );
-}
-
-// =====================================
-// BOOKING CONFIRMATION PAGE
-// =====================================
-
 export default function BookingConfirmation() {
   const location = useLocation();
   const navigate = useNavigate();
+
   const { bookingId: routeBookingId } = useParams();
 
   const { token, isLoggedIn } = useAuth();
 
-  const stateBooking = location.state || {};
+  const stateBooking = location.state?.booking || location.state || {};
 
-  const [booking, setBooking] = useState(stateBooking);
-  const [loading, setLoading] = useState(Boolean(routeBookingId));
+  const requestedBookingId =
+    routeBookingId || stateBooking.bookingId || stateBooking.booking_id || null;
+
+  const [booking, setBooking] = useState(normalizeApiBooking(stateBooking));
+
+  const [loading, setLoading] = useState(Boolean(requestedBookingId));
+
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!routeBookingId) {
+    if (!requestedBookingId) {
+      setBooking(normalizeApiBooking(stateBooking));
       setLoading(false);
       return;
     }
@@ -523,13 +415,15 @@ export default function BookingConfirmation() {
       return;
     }
 
+    let active = true;
+
     const fetchBooking = async () => {
       try {
         setLoading(true);
         setError("");
 
         const response = await fetch(
-          `${API_URL}/api/bookings/${routeBookingId}`,
+          `${API_URL}/api/bookings/${requestedBookingId}`,
           {
             cache: "no-store",
             headers: {
@@ -555,17 +449,28 @@ export default function BookingConfirmation() {
           throw new Error(data.message || "Unable to load booking.");
         }
 
-        setBooking(normalizeApiBooking(data));
+        if (active) {
+          setBooking(normalizeApiBooking(data));
+        }
       } catch (fetchError) {
+        if (!active) return;
+
         console.error("Booking confirmation error:", fetchError);
+
         setError(fetchError.message || "Unable to load this ticket.");
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     };
 
     fetchBooking();
-  }, [routeBookingId, token, isLoggedIn]);
+
+    return () => {
+      active = false;
+    };
+  }, [requestedBookingId, token, isLoggedIn]);
 
   const {
     bookingId,
@@ -585,7 +490,9 @@ export default function BookingConfirmation() {
 
     const parsed = new Date(`${String(date).slice(0, 10)}T00:00:00`);
 
-    if (Number.isNaN(parsed.getTime())) return String(date);
+    if (Number.isNaN(parsed.getTime())) {
+      return String(date);
+    }
 
     return parsed.toLocaleDateString("en-US", {
       weekday: "long",
@@ -605,6 +512,7 @@ export default function BookingConfirmation() {
     }
 
     const date = new Date();
+
     date.setHours(hours, minutes, 0, 0);
 
     return date.toLocaleTimeString("en-US", {
@@ -625,6 +533,8 @@ export default function BookingConfirmation() {
         return "Pay at Counter";
       case "cash":
         return "Cash";
+      case "mock":
+        return "Mock Payment";
       default:
         return method || "Not available";
     }
@@ -648,27 +558,27 @@ export default function BookingConfirmation() {
   };
 
   const isRoundTrip =
-    String(tripType).toLowerCase() === "roundtrip" && Boolean(returnLeg);
+    ["roundtrip", "round_trip", "round-trip"].includes(
+      String(tripType).toLowerCase(),
+    ) && Boolean(returnLeg);
 
   const departureFare = Number(departureLeg?.totalFare || 0);
+
   const returnFare = Number(returnLeg?.totalFare || 0);
 
-  const displayedTotal = isRoundTrip
-    ? departureFare + returnFare
-    : Number(totalFare || departureFare || 0);
+  const displayedTotal =
+    Number(totalFare) > 0 ? Number(totalFare) : departureFare + returnFare;
 
   const qrData = JSON.stringify({
     bookingId: bookingId || null,
     tripType,
     status: displayStatus,
-
     departure: {
       from: departureLeg?.from || null,
       to: departureLeg?.to || null,
       travelDate: departureLeg?.departureDate || null,
       seatNumbers: departureLeg?.selectedSeats || [],
     },
-
     return: returnLeg
       ? {
           from: returnLeg.from || null,
@@ -677,7 +587,6 @@ export default function BookingConfirmation() {
           seatNumbers: returnLeg.selectedSeats || [],
         }
       : null,
-
     paymentMethod,
   });
 
@@ -702,6 +611,10 @@ export default function BookingConfirmation() {
       return "Your journey is completed";
     }
 
+    if (displayStatus === "in_progress") {
+      return "Your journey is in progress";
+    }
+
     return "Your booking is confirmed";
   };
 
@@ -714,17 +627,38 @@ export default function BookingConfirmation() {
       return "This journey has been completed. You can keep this ticket for your booking records.";
     }
 
+    if (displayStatus === "in_progress") {
+      return "Your journey is currently in progress. Keep your booking ID and ticket available.";
+    }
+
     return "Your ticket has been successfully created. Keep your booking ID and QR code available for your journey.";
   };
 
   const getStatusLabel = () => {
-    if (displayStatus === "cancelled") return "Cancelled";
-    if (displayStatus === "completed") return "Completed";
+    if (displayStatus === "cancelled") {
+      return "Cancelled";
+    }
+
+    if (displayStatus === "completed") {
+      return "Completed";
+    }
+
+    if (displayStatus === "in_progress") {
+      return "In Progress";
+    }
+
     return "Confirmed";
   };
 
   const getStatusIcon = () => {
-    if (displayStatus === "cancelled") return <FaTimesCircle />;
+    if (displayStatus === "cancelled") {
+      return <FaTimesCircle />;
+    }
+
+    if (displayStatus === "in_progress") {
+      return <FaClock />;
+    }
+
     return <FaCheckCircle />;
   };
 
@@ -737,23 +671,16 @@ export default function BookingConfirmation() {
       return "Booking Cancelled";
     }
 
-    if (displayStatus === "completed") {
-      return "Payment Confirmed";
-    }
-
     return paymentMethod === "counter"
       ? "Reservation Confirmed"
       : "Payment Confirmed";
   };
 
-  // =====================================
-  // JOURNEY DISPLAY
-  // =====================================
-
   const renderJourney = (leg, title, isReturn = false) => {
     if (!leg) return null;
 
     const legBus = leg.bus || {};
+
     const seatNumbers = getSeatNumbers(leg.selectedSeats || []);
 
     return (
@@ -788,7 +715,6 @@ export default function BookingConfirmation() {
 
             <span>
               {legBus.type || legBus.bus_type || "Bus"}
-
               {(legBus.busNumber || legBus.bus_number) &&
                 ` · ${legBus.busNumber || legBus.bus_number}`}
             </span>
@@ -844,7 +770,6 @@ export default function BookingConfirmation() {
               <span>
                 {seatNumbers.length > 1 ? "Seat Numbers" : "Seat Number"}
               </span>
-
               <strong>
                 {seatNumbers.length > 0
                   ? seatNumbers.join(", ")
@@ -899,10 +824,6 @@ export default function BookingConfirmation() {
     );
   };
 
-  // =====================================
-  // LOADING / ERROR STATES
-  // =====================================
-
   if (loading) {
     return (
       <main className={styles.page}>
@@ -930,7 +851,7 @@ export default function BookingConfirmation() {
           <p>{error}</p>
 
           <div className={styles.emptyActions}>
-            <button type="button" onClick={() => navigate("/bookings")}>
+            <button type="button" onClick={handleBookings}>
               <FaArrowLeft />
               My Bookings
             </button>
@@ -960,7 +881,7 @@ export default function BookingConfirmation() {
           </p>
 
           <div className={styles.emptyActions}>
-            <button type="button" onClick={() => navigate("/bookings")}>
+            <button type="button" onClick={handleBookings}>
               <FaArrowLeft />
               My Bookings
             </button>
@@ -973,10 +894,6 @@ export default function BookingConfirmation() {
       </main>
     );
   }
-
-  // =====================================
-  // MAIN PAGE
-  // =====================================
 
   return (
     <main className={styles.page}>
@@ -1011,7 +928,9 @@ export default function BookingConfirmation() {
                 ? "BOOKING CANCELLED"
                 : displayStatus === "completed"
                   ? "JOURNEY COMPLETED"
-                  : "BOOKING CONFIRMED"}
+                  : displayStatus === "in_progress"
+                    ? "JOURNEY IN PROGRESS"
+                    : "BOOKING CONFIRMED"}
             </span>
 
             <h1>{getStatusTitle()}</h1>
@@ -1047,27 +966,6 @@ export default function BookingConfirmation() {
 
             {isRoundTrip && renderJourney(returnLeg, "Return", true)}
 
-            {/* PASSENGER LIVE BUS TRACKING */}
-            {displayStatus === "confirmed" && (
-              <>
-                <PassengerTracking
-                  bookingId={bookingId}
-                  leg={departureLeg}
-                  token={token}
-                  title="Departure Bus Location"
-                />
-
-                {isRoundTrip && (
-                  <PassengerTracking
-                    bookingId={bookingId}
-                    leg={returnLeg}
-                    token={token}
-                    title="Return Bus Location"
-                  />
-                )}
-              </>
-            )}
-
             <section className={styles.passengerCard}>
               <div className={styles.sectionHeader}>
                 <div>
@@ -1081,7 +979,6 @@ export default function BookingConfirmation() {
               <div className={styles.passengerGrid}>
                 <div>
                   <span>Full Name</span>
-
                   <strong>
                     {passenger?.name ||
                       passenger?.fullName ||
@@ -1092,7 +989,6 @@ export default function BookingConfirmation() {
 
                 <div>
                   <span>Mobile Number</span>
-
                   <strong>
                     {passenger?.mobile ||
                       passenger?.mobileNumber ||
@@ -1103,7 +999,6 @@ export default function BookingConfirmation() {
 
                 <div>
                   <span>Email Address</span>
-
                   <strong>
                     {passenger?.email ||
                       passenger?.emailAddress ||
@@ -1130,7 +1025,9 @@ export default function BookingConfirmation() {
                       ? "Booking cancelled"
                       : displayStatus === "completed"
                         ? "Journey completed"
-                        : "Scan to verify"}
+                        : displayStatus === "in_progress"
+                          ? "Journey in progress"
+                          : "Scan to verify"}
                   </strong>
                 </div>
 

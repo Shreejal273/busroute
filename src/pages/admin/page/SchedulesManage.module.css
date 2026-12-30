@@ -164,14 +164,30 @@
 
 .tableWrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #e2e8f0;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tableWrapper::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  height: 9px;
+}
+
+.tableWrapper::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+.tableWrapper::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 10px;
+}
+
+.tableWrapper::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
 }
 
 .table {
@@ -279,24 +295,11 @@
 .deleteButton:hover {
   background: #fee2e2;
 }
-
 .floatingHorizontalScroll {
-  position: fixed;
-  display: none;
-  bottom: 14px;
-  height: 14px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  z-index: 1200;
-  padding: 0 2px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-  scrollbar-width: auto;
+  display: none !important;
 }
 
-/* .floatingHorizontalScroll::-webkit-scrollbar {
+.floatingHorizontalScroll::-webkit-scrollbar {
   height: 10px;
 }
 
@@ -312,7 +315,7 @@
 
 .floatingHorizontalScroll::-webkit-scrollbar-thumb:hover {
   background: #64748b;
-} */
+}
 
 .floatingHorizontalScrollContent {
   height: 1px;
@@ -812,6 +815,10 @@
   .floatingHorizontalScroll {
     bottom: 10px;
   }
+
+  .tripStatusTableWrapper {
+    max-height: 360px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -856,7 +863,6 @@
   }
 }
 
-/* Remove action shown in each schedule row */
 .removeScheduleButton {
   display: inline-flex;
   align-items: center;
@@ -902,7 +908,6 @@
   }
 }
 
-/* Driver Trip Status section */
 .tripStatusSection {
   margin: 0 0 24px;
   padding: 22px;
@@ -982,14 +987,47 @@
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
+.tripStatusTableWrapper {
+  width: 100%;
+  max-width: 100%;
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #e2e8f0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tripStatusTableWrapper::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.tripStatusTableWrapper::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+.tripStatusTableWrapper::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 10px;
+}
+
+.tripStatusTableWrapper::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
 .tripStatusTable {
   width: 100%;
-  min-width: 900px;
+  min-width: 1100px;
   border-collapse: collapse;
   font-family: inherit;
 }
 
 .tripStatusTable th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 13px 15px;
   border-bottom: 1px solid #e2e8f0;
   background: #f8fafc;
@@ -1009,6 +1047,7 @@
   font-size: 13px;
   line-height: 1.45;
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .tripStatusTable tbody tr:hover {
@@ -1022,6 +1061,11 @@
 .routeCell {
   min-width: 170px;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.dateCell {
+  min-width: 150px;
   white-space: nowrap;
 }
 
@@ -1103,6 +1147,10 @@
   .tripStatusHeader > button {
     width: 100%;
     justify-content: center;
+  }
+
+  .tripStatusTableWrapper {
+    max-height: 360px;
   }
 }
 

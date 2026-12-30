@@ -34,6 +34,12 @@ function getDateOnly(value) {
   }).format(parsed);
 }
 
+function normalizeCity(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase();
+}
+
 export default function SchedulesManage() {
   const [schedules, setSchedules] = useState([]);
   const [buses, setBuses] = useState([]);
@@ -247,35 +253,6 @@ export default function SchedulesManage() {
     );
   };
 
-  /*
-   * GET LOCATIONS ASSIGNED TO THE SELECTED ROUTE
-   *
-   * The backend /api/stop-locations endpoint now returns route_ids.
-   * Only locations assigned to this schedule's route are displayed.
-   */
-  const getLocationsForSelectedRoute = () => {
-    if (!stopSchedule) return [];
-
-    const route = getSelectedRoute();
-
-    if (!route) return [];
-
-    return locations.filter((location) => {
-      const assignedRouteIds = (location.route_ids || []).map(Number);
-
-      return assignedRouteIds.includes(Number(route.route_id));
-    });
-  };
-
-  const getPickupLocations = () => getLocationsForSelectedRoute();
-
-  const getDropoffLocations = () => getLocationsForSelectedRoute();
-
-  /*
-   * Find the reusable location that matches a saved schedule stop.
-   * Older schedule_stops records may not contain location_id, so
-   * name and address are used to identify the matching location.
-   */
   const findLocationForPoint = (point) => {
     if (point.location_id) {
       return (
@@ -308,6 +285,68 @@ export default function SchedulesManage() {
             .toLowerCase(),
       ) ||
       null
+    );
+  };
+
+  const getLocationsForSelectedRoute = () => {
+    if (!stopSchedule) return [];
+
+    const route = getSelectedRoute();
+
+    if (!route) return [];
+
+    const assignedLocations = locations.filter((location) => {
+      const assignedRouteIds = Array.isArray(location.route_ids)
+        ? location.route_ids.map(Number)
+        : [];
+
+      return assignedRouteIds.includes(Number(route.route_id));
+    });
+
+    const previouslySelectedLocations = [...pickupPoints, ...dropoffPoints]
+      .map((point) => findLocationForPoint(point))
+      .filter(Boolean);
+
+    const uniqueLocations = new Map();
+
+    [...assignedLocations, ...previouslySelectedLocations].forEach(
+      (location) => {
+        uniqueLocations.set(String(location.location_id), location);
+      },
+    );
+
+    return Array.from(uniqueLocations.values()).sort((a, b) => {
+      const cityComparison = String(a.city || "").localeCompare(
+        String(b.city || ""),
+      );
+
+      if (cityComparison !== 0) return cityComparison;
+
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+  };
+
+  const getPickupLocations = () => {
+    const route = getSelectedRoute();
+
+    if (!route) return [];
+
+    const originCity = normalizeCity(route.origin);
+
+    return getLocationsForSelectedRoute().filter(
+      (location) => normalizeCity(location.city) === originCity,
+    );
+  };
+
+  const getDropoffLocations = () => {
+    const route = getSelectedRoute();
+
+    if (!route) return [];
+
+    const destinationCity = normalizeCity(route.destination);
+
+    return getLocationsForSelectedRoute().filter(
+      (location) => normalizeCity(location.city) === destinationCity,
     );
   };
 
@@ -379,9 +418,12 @@ export default function SchedulesManage() {
       if (!form.bus_id) throw new Error("Please select a bus.");
       if (!form.route_id) throw new Error("Please select a route.");
       if (!form.travel_date) throw new Error("Please select a travel date.");
-      if (!form.departure_time)
+      if (!form.departure_time) {
         throw new Error("Please select a departure time.");
-      if (!form.arrival_time) throw new Error("Please select an arrival time.");
+      }
+      if (!form.arrival_time) {
+        throw new Error("Please select an arrival time.");
+      }
 
       if (!form.fare || Number(form.fare) <= 0) {
         throw new Error("Please enter a valid fare.");
@@ -944,6 +986,8 @@ export default function SchedulesManage() {
   }, [schedules, scheduleFilter, todayDate]);
 
   useEffect(() => {
+    if (loading) return undefined;
+
     const tableWrapper = tableWrapperRef.current;
     const floatingScroll = floatingScrollRef.current;
     const floatingScrollContent = floatingScrollContentRef.current;
@@ -955,7 +999,9 @@ export default function SchedulesManage() {
     let frameId = null;
 
     const updateFloatingScroll = () => {
-      if (frameId !== null) cancelAnimationFrame(frameId);
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
 
       frameId = requestAnimationFrame(() => {
         const rect = tableWrapper.getBoundingClientRect();
@@ -970,7 +1016,6 @@ export default function SchedulesManage() {
           return;
         }
 
-        floatingScroll.style.display = "block";
         floatingScrollContent.style.width = `${tableWrapper.scrollWidth}px`;
 
         const left = Math.max(8, rect.left);
@@ -979,10 +1024,9 @@ export default function SchedulesManage() {
 
         floatingScroll.style.left = `${left}px`;
         floatingScroll.style.width = `${Math.max(0, width)}px`;
+        floatingScroll.style.display = "block";
 
-        if (Math.abs(floatingScroll.scrollLeft - tableWrapper.scrollLeft) > 1) {
-          floatingScroll.scrollLeft = tableWrapper.scrollLeft;
-        }
+        floatingScroll.scrollLeft = tableWrapper.scrollLeft;
       });
     };
 
@@ -1018,21 +1062,26 @@ export default function SchedulesManage() {
 
     const table = tableWrapper.querySelector("table");
 
-    if (table) resizeObserver.observe(table);
+    if (table) {
+      resizeObserver.observe(table);
+    }
 
     updateFloatingScroll();
 
     return () => {
-      if (frameId !== null) cancelAnimationFrame(frameId);
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
 
       tableWrapper.removeEventListener("scroll", handleTableScroll);
       floatingScroll.removeEventListener("scroll", handleFloatingScroll);
+
       window.removeEventListener("scroll", updateFloatingScroll);
       window.removeEventListener("resize", updateFloatingScroll);
 
       resizeObserver.disconnect();
     };
-  }, [filteredSchedules.length]);
+  }, [filteredSchedules, loading]);
 
   return (
     <div className={styles.page}>
@@ -1114,7 +1163,7 @@ export default function SchedulesManage() {
               : "No trips match your search or status filter."}
           </p>
         ) : (
-          <div className={styles.tableWrapper}>
+          <div className={styles.tripStatusTableWrapper}>
             <table className={styles.tripStatusTable}>
               <thead>
                 <tr>
@@ -1258,7 +1307,9 @@ export default function SchedulesManage() {
                       </div>
 
                       <p>
-                        Passengers board from locations assigned to this route.
+                        {currentRoute
+                          ? `Select pickup locations in ${currentRoute.origin}.`
+                          : "Select pickup locations for this route."}
                       </p>
                     </div>
 
@@ -1274,8 +1325,9 @@ export default function SchedulesManage() {
 
                   {pickupLocations.length === 0 && (
                     <div className={styles.locationNotice}>
-                      No pickup locations are assigned to this route. Assign
-                      locations to this route in the Stop Locations page.
+                      {currentRoute
+                        ? `No pickup locations found in ${currentRoute.origin} for this route. Check the city assigned to your stop locations.`
+                        : "No pickup locations are available for this route."}
                     </div>
                   )}
 
@@ -1287,6 +1339,16 @@ export default function SchedulesManage() {
 
                   {pickupPoints.map((point, index) => {
                     const selectedLocation = findLocationForPoint(point);
+
+                    const pickupOptions =
+                      selectedLocation &&
+                      !pickupLocations.some(
+                        (location) =>
+                          String(location.location_id) ===
+                          String(selectedLocation.location_id),
+                      )
+                        ? [selectedLocation, ...pickupLocations]
+                        : pickupLocations;
 
                     return (
                       <div
@@ -1310,14 +1372,28 @@ export default function SchedulesManage() {
                             >
                               <option value="">Select pickup location</option>
 
-                              {pickupLocations.map((location) => (
-                                <option
-                                  key={location.location_id}
-                                  value={location.location_id}
-                                >
-                                  {location.name}
-                                </option>
-                              ))}
+                              {pickupOptions.map((location) => {
+                                const isExistingSelection =
+                                  !pickupLocations.some(
+                                    (item) =>
+                                      String(item.location_id) ===
+                                      String(location.location_id),
+                                  );
+
+                                return (
+                                  <option
+                                    key={location.location_id}
+                                    value={location.location_id}
+                                  >
+                                    {location.city
+                                      ? `${location.city} — ${location.name}`
+                                      : location.name}
+                                    {isExistingSelection
+                                      ? " (existing selection)"
+                                      : ""}
+                                  </option>
+                                );
+                              })}
                             </select>
                           </div>
 
@@ -1369,8 +1445,9 @@ export default function SchedulesManage() {
                       </div>
 
                       <p>
-                        Passengers leave the bus at locations assigned to this
-                        route.
+                        {currentRoute
+                          ? `Select drop-off locations in ${currentRoute.destination}.`
+                          : "Select drop-off locations for this route."}
                       </p>
                     </div>
 
@@ -1386,8 +1463,9 @@ export default function SchedulesManage() {
 
                   {dropoffLocations.length === 0 && (
                     <div className={styles.locationNotice}>
-                      No drop-off locations are assigned to this route. Assign
-                      locations to this route in the Stop Locations page.
+                      {currentRoute
+                        ? `No drop-off locations found in ${currentRoute.destination} for this route. Check the city assigned to your stop locations.`
+                        : "No drop-off locations are available for this route."}
                     </div>
                   )}
 
@@ -1399,6 +1477,16 @@ export default function SchedulesManage() {
 
                   {dropoffPoints.map((point, index) => {
                     const selectedLocation = findLocationForPoint(point);
+
+                    const dropoffOptions =
+                      selectedLocation &&
+                      !dropoffLocations.some(
+                        (location) =>
+                          String(location.location_id) ===
+                          String(selectedLocation.location_id),
+                      )
+                        ? [selectedLocation, ...dropoffLocations]
+                        : dropoffLocations;
 
                     return (
                       <div
@@ -1422,14 +1510,28 @@ export default function SchedulesManage() {
                             >
                               <option value="">Select drop-off location</option>
 
-                              {dropoffLocations.map((location) => (
-                                <option
-                                  key={location.location_id}
-                                  value={location.location_id}
-                                >
-                                  {location.name}
-                                </option>
-                              ))}
+                              {dropoffOptions.map((location) => {
+                                const isExistingSelection =
+                                  !dropoffLocations.some(
+                                    (item) =>
+                                      String(item.location_id) ===
+                                      String(location.location_id),
+                                  );
+
+                                return (
+                                  <option
+                                    key={location.location_id}
+                                    value={location.location_id}
+                                  >
+                                    {location.city
+                                      ? `${location.city} — ${location.name}`
+                                      : location.name}
+                                    {isExistingSelection
+                                      ? " (existing selection)"
+                                      : ""}
+                                  </option>
+                                );
+                              })}
                             </select>
                           </div>
 

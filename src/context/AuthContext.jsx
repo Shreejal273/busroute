@@ -21,7 +21,6 @@ export function AuthProvider({ children }) {
     return localStorage.getItem("token");
   });
 
-  // Keep authentication state synchronized across browser tabs.
   useEffect(() => {
     const handleStorageChange = (event) => {
       if (event.key === "user" || event.key === "token" || event.key === null) {
@@ -36,7 +35,7 @@ export function AuthProvider({ children }) {
           parsedUser = null;
         }
 
-        setUser(parsedToken ? parsedUser : null);
+        setUser(storedToken ? parsedUser : null);
         setToken(storedToken);
       }
     };
@@ -48,7 +47,6 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Login
   const login = (userData, userToken) => {
     localStorage.setItem("user", JSON.stringify(userData));
     localStorage.setItem("token", userToken);
@@ -57,7 +55,23 @@ export function AuthProvider({ children }) {
     setToken(userToken);
   };
 
-  // Logout
+  const updateUser = (updatedUser) => {
+    if (!updatedUser || !localStorage.getItem("token")) return;
+
+    setUser((currentUser) => {
+      if (!currentUser) return currentUser;
+
+      const newUser = {
+        ...currentUser,
+        ...updatedUser,
+      };
+
+      localStorage.setItem("user", JSON.stringify(newUser));
+
+      return newUser;
+    });
+  };
+
   const logout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
@@ -76,6 +90,7 @@ export function AuthProvider({ children }) {
         isLoggedIn,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

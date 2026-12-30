@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+
 import {
   FaArrowLeft,
   FaArrowRight,
@@ -14,14 +16,15 @@ import {
   FaStopCircle,
   FaTicketAlt,
   FaUser,
-  FaSatellite,
 } from "react-icons/fa";
+
 import styles from "./DriverTripDetails.module.css";
+
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const API_URL = "http://localhost:5000/api";
+
 const APP_TIMEZONE = "Asia/Kathmandu";
-const LOCATION_SEND_INTERVAL = 5000;
 
 function getDateOnly(value) {
   if (!value) return "";
@@ -38,8 +41,11 @@ function getDateOnly(value) {
 
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: APP_TIMEZONE,
+
     year: "numeric",
+
     month: "2-digit",
+
     day: "2-digit",
   }).format(parsed);
 }
@@ -50,12 +56,16 @@ function formatDate(value) {
   if (!dateOnly) return "Date unavailable";
 
   const [year, month, day] = dateOnly.split("-").map(Number);
+
   const date = new Date(year, month - 1, day);
 
   return date.toLocaleDateString("en-US", {
     weekday: "long",
+
     month: "long",
+
     day: "numeric",
+
     year: "numeric",
   });
 }
@@ -70,10 +80,12 @@ function formatTime(value) {
   }
 
   const date = new Date();
+
   date.setHours(hours, minutes, 0, 0);
 
   return date.toLocaleTimeString("en-US", {
     hour: "numeric",
+
     minute: "2-digit",
   });
 }
@@ -89,10 +101,15 @@ function formatDateTime(value) {
 
   return parsed.toLocaleString("en-US", {
     timeZone: APP_TIMEZONE,
+
     month: "short",
+
     day: "numeric",
+
     year: "numeric",
+
     hour: "numeric",
+
     minute: "2-digit",
   });
 }
@@ -102,11 +119,13 @@ function formatStatus(value) {
 
   return String(value)
     .replace(/_/g, " ")
+
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 function getInitials(user) {
   const first = user?.first_name?.charAt(0) || "";
+
   const last = user?.last_name?.charAt(0) || "";
 
   return `${first}${last}`.toUpperCase() || "DR";
@@ -114,25 +133,24 @@ function getInitials(user) {
 
 export default function DriverTripDetails() {
   const navigate = useNavigate();
+
   const { scheduleId } = useParams();
+
   const { user, token, isLoggedIn, logout } = useAuth();
 
   const [trip, setTrip] = useState(null);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
   const [operation, setOperation] = useState(null);
+
   const [operationLoading, setOperationLoading] = useState(true);
+
   const [operationActionLoading, setOperationActionLoading] = useState(false);
+
   const [operationError, setOperationError] = useState("");
-
-  // GPS tracking state
-  const [locationStatus, setLocationStatus] = useState("stopped");
-  const [locationError, setLocationError] = useState("");
-  const [lastLocationTime, setLastLocationTime] = useState("");
-
-  const lastLocationSentRef = useRef(0);
-  const sendingLocationRef = useRef(false);
 
   const fetchTripDetails = async () => {
     const response = await fetch(`${API_URL}/driver/trips/${scheduleId}`, {
@@ -148,7 +166,9 @@ export default function DriverTripDetails() {
     }
 
     setTrip(data);
+
     setOperation(data.operation || null);
+
     setOperationLoading(false);
   };
 
@@ -158,12 +178,15 @@ export default function DriverTripDetails() {
     const loadTrip = async () => {
       try {
         setLoading(true);
+
         setError("");
+
         setOperationLoading(true);
 
         await fetchTripDetails();
       } catch (err) {
         console.error("Driver trip details error:", err);
+
         setError(err.message || "Unable to load trip details.");
       } finally {
         setLoading(false);
@@ -177,13 +200,17 @@ export default function DriverTripDetails() {
 
   const pickupStops = useMemo(() => {
     return (trip?.stops || [])
+
       .filter((stop) => stop.stop_type === "pickup")
+
       .sort((a, b) => a.sort_order - b.sort_order);
   }, [trip?.stops]);
 
   const dropoffStops = useMemo(() => {
     return (trip?.stops || [])
+
       .filter((stop) => stop.stop_type === "dropoff")
+
       .sort((a, b) => a.sort_order - b.sort_order);
   }, [trip?.stops]);
 
@@ -191,156 +218,43 @@ export default function DriverTripDetails() {
 
   const todayParts = new Intl.DateTimeFormat("en", {
     timeZone: APP_TIMEZONE,
+
     year: "numeric",
+
     month: "2-digit",
+
     day: "2-digit",
   }).formatToParts(new Date());
 
   const todayYear = todayParts.find((part) => part.type === "year").value;
+
   const todayMonth = todayParts.find((part) => part.type === "month").value;
+
   const todayDay = todayParts.find((part) => part.type === "day").value;
 
   const todayDate = `${todayYear}-${todayMonth}-${todayDay}`;
+
   const isToday = travelDate === todayDate;
 
   const operationStatus = operation?.status || "not_started";
-
-  // Start GPS tracking only while the trip is in progress.
-  useEffect(() => {
-    if (operationStatus !== "in_progress" || !token || !scheduleId) {
-      setLocationStatus("stopped");
-      setLocationError("");
-      return;
-    }
-
-    if (!navigator.geolocation) {
-      setLocationStatus("error");
-      setLocationError("Your browser does not support GPS location tracking.");
-      return;
-    }
-
-    let active = true;
-    let watchId = null;
-
-    setLocationStatus("requesting");
-    setLocationError("");
-
-    const sendLocation = async (position) => {
-      if (!active || sendingLocationRef.current) return;
-
-      const now = Date.now();
-
-      if (now - lastLocationSentRef.current < LOCATION_SEND_INTERVAL) {
-        return;
-      }
-
-      sendingLocationRef.current = true;
-      lastLocationSentRef.current = now;
-
-      try {
-        const response = await fetch(
-          `${API_URL}/driver/trips/${scheduleId}/location`,
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-              accuracy: position.coords.accuracy,
-            }),
-          },
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to send GPS location.");
-        }
-
-        if (active) {
-          setLocationStatus("tracking");
-          setLocationError("");
-          setLastLocationTime(new Date().toLocaleTimeString());
-        }
-      } catch (err) {
-        console.error("GPS upload error:", err);
-
-        if (active) {
-          setLocationStatus("error");
-          setLocationError(
-            err.message || "Unable to upload your GPS location.",
-          );
-        }
-      } finally {
-        sendingLocationRef.current = false;
-      }
-    };
-
-    const handlePosition = (position) => {
-      if (!active) return;
-
-      sendLocation(position);
-    };
-
-    const handleLocationError = (geoError) => {
-      if (!active) return;
-
-      console.error("GPS location error:", geoError);
-
-      let message = "Unable to access your current location.";
-
-      if (geoError.code === 1) {
-        message =
-          "Location permission was denied. Please allow location access in your browser.";
-      } else if (geoError.code === 2) {
-        message =
-          "Your current location is unavailable. Please check your device GPS.";
-      } else if (geoError.code === 3) {
-        message =
-          "GPS location request timed out. Waiting for another location update.";
-      }
-
-      setLocationStatus("error");
-      setLocationError(message);
-    };
-
-    watchId = navigator.geolocation.watchPosition(
-      handlePosition,
-      handleLocationError,
-      {
-        enableHighAccuracy: true,
-        maximumAge: 5000,
-        timeout: 20000,
-      },
-    );
-
-    return () => {
-      active = false;
-
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-
-      setLocationStatus("stopped");
-    };
-  }, [operationStatus, scheduleId, token]);
 
   const handleStartTrip = async () => {
     if (operationActionLoading) return;
 
     try {
       setOperationActionLoading(true);
+
       setOperationError("");
 
       const response = await fetch(
         `${API_URL}/driver/trips/${scheduleId}/start`,
+
         {
           method: "POST",
+
           headers: {
             Authorization: `Bearer ${token}`,
+
             "Content-Type": "application/json",
           },
         },
@@ -355,6 +269,7 @@ export default function DriverTripDetails() {
       setOperation(data.operation || null);
     } catch (err) {
       console.error("Start trip error:", err);
+
       setOperationError(err.message || "Unable to start trip.");
     } finally {
       setOperationActionLoading(false);
@@ -366,14 +281,18 @@ export default function DriverTripDetails() {
 
     try {
       setOperationActionLoading(true);
+
       setOperationError("");
 
       const response = await fetch(
         `${API_URL}/driver/trips/${scheduleId}/complete`,
+
         {
           method: "POST",
+
           headers: {
             Authorization: `Bearer ${token}`,
+
             "Content-Type": "application/json",
           },
         },
@@ -388,6 +307,7 @@ export default function DriverTripDetails() {
       setOperation(data.operation || null);
     } catch (err) {
       console.error("Complete trip error:", err);
+
       setOperationError(err.message || "Unable to complete trip.");
     } finally {
       setOperationActionLoading(false);
@@ -419,12 +339,14 @@ export default function DriverTripDetails() {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <h2>BusRoute</h2>
+
           <span>DRIVER</span>
         </div>
 
         <nav className={styles.navigation}>
           <button type="button" className={styles.navLink} onClick={handleBack}>
             <FaRoute />
+
             <span>Dashboard</span>
           </button>
 
@@ -435,6 +357,7 @@ export default function DriverTripDetails() {
             className={`${styles.navLink} ${styles.active}`}
           >
             <FaTicketAlt />
+
             <span>Trip Details</span>
           </button>
 
@@ -443,9 +366,10 @@ export default function DriverTripDetails() {
           <button
             type="button"
             className={styles.navLink}
-            onClick={() => navigate("/driver#profile")}
+            onClick={() => navigate("/driver/profile")}
           >
             <FaIdCard />
+
             <span>My Profile</span>
           </button>
         </nav>
@@ -456,6 +380,7 @@ export default function DriverTripDetails() {
           onClick={handleLogout}
         >
           <FaTicketAlt />
+
           <span>Logout</span>
         </button>
       </aside>
@@ -473,6 +398,7 @@ export default function DriverTripDetails() {
 
             <div>
               <span className={styles.headerLabel}>BUSROUTE DRIVER</span>
+
               <h1>Trip Details</h1>
             </div>
           </div>
@@ -484,6 +410,7 @@ export default function DriverTripDetails() {
               <strong>
                 {user?.first_name || "Driver"} {user?.last_name || ""}
               </strong>
+
               <span>Driver</span>
             </div>
           </div>
@@ -498,6 +425,7 @@ export default function DriverTripDetails() {
           ) : error ? (
             <div className={styles.errorCard}>
               <h2>Unable to load trip</h2>
+
               <p>{error}</p>
 
               <button
@@ -516,7 +444,9 @@ export default function DriverTripDetails() {
 
                   <h2>
                     {trip.schedule.origin}
+
                     <FaArrowRight />
+
                     {trip.schedule.destination}
                   </h2>
 
@@ -525,6 +455,7 @@ export default function DriverTripDetails() {
 
                 <div className={styles.statusBadge}>
                   <FaCheckCircle />
+
                   {formatStatus(trip.schedule.schedule_status)}
                 </div>
               </section>
@@ -534,8 +465,10 @@ export default function DriverTripDetails() {
                   <div className={styles.infoIcon}>
                     <FaCalendarAlt />
                   </div>
+
                   <div>
                     <span>Travel Date</span>
+
                     <strong>{formatDate(trip.schedule.travel_date)}</strong>
                   </div>
                 </div>
@@ -544,8 +477,10 @@ export default function DriverTripDetails() {
                   <div className={styles.infoIcon}>
                     <FaClock />
                   </div>
+
                   <div>
                     <span>Departure</span>
+
                     <strong>{formatTime(trip.schedule.departure_time)}</strong>
                   </div>
                 </div>
@@ -554,9 +489,12 @@ export default function DriverTripDetails() {
                   <div className={styles.infoIcon}>
                     <FaBus />
                   </div>
+
                   <div>
                     <span>Bus</span>
+
                     <strong>{trip.schedule.bus_number}</strong>
+
                     <small>{trip.schedule.bus_type || "Bus"}</small>
                   </div>
                 </div>
@@ -565,9 +503,12 @@ export default function DriverTripDetails() {
                   <div className={styles.infoIcon}>
                     <FaUser />
                   </div>
+
                   <div>
                     <span>Passengers</span>
+
                     <strong>{passengerCount}</strong>
+
                     <small>Confirmed seats</small>
                   </div>
                 </div>
@@ -577,6 +518,7 @@ export default function DriverTripDetails() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <span>TRIP OPERATIONS</span>
+
                     <h2>Trip Status</h2>
                   </div>
                 </div>
@@ -630,6 +572,7 @@ export default function DriverTripDetails() {
                       {operation?.started_at && (
                         <div>
                           <span>Started At</span>
+
                           <strong>
                             {formatDateTime(operation.started_at)}
                           </strong>
@@ -639,6 +582,7 @@ export default function DriverTripDetails() {
                       {operation?.completed_at && (
                         <div>
                           <span>Completed At</span>
+
                           <strong>
                             {formatDateTime(operation.completed_at)}
                           </strong>
@@ -655,6 +599,7 @@ export default function DriverTripDetails() {
                           disabled={operationActionLoading}
                         >
                           <FaPlay />
+
                           {operationActionLoading
                             ? "Starting..."
                             : "Start Trip"}
@@ -669,6 +614,7 @@ export default function DriverTripDetails() {
                           disabled={operationActionLoading}
                         >
                           <FaStopCircle />
+
                           {operationActionLoading
                             ? "Completing..."
                             : "Complete Trip"}
@@ -682,50 +628,6 @@ export default function DriverTripDetails() {
                         </div>
                       )}
                     </div>
-
-                    {operationStatus === "in_progress" && (
-                      <div className={styles.gpsPanel}>
-                        <div className={styles.gpsIcon}>
-                          <FaSatellite />
-                        </div>
-
-                        <div className={styles.gpsText}>
-                          <strong>Live GPS Tracking</strong>
-
-                          <span>
-                            {locationStatus === "requesting"
-                              ? "Waiting for location permission..."
-                              : locationStatus === "tracking"
-                                ? "Your location is being shared with BusRoute."
-                                : locationStatus === "error"
-                                  ? locationError
-                                  : "GPS tracking is not active."}
-                          </span>
-
-                          {lastLocationTime && (
-                            <small>
-                              Last location sent: {lastLocationTime}
-                            </small>
-                          )}
-                        </div>
-
-                        <div
-                          className={`${styles.gpsBadge} ${
-                            locationStatus === "tracking"
-                              ? styles.gpsBadgeActive
-                              : locationStatus === "error"
-                                ? styles.gpsBadgeError
-                                : styles.gpsBadgeWaiting
-                          }`}
-                        >
-                          {locationStatus === "tracking"
-                            ? "Tracking"
-                            : locationStatus === "error"
-                              ? "GPS Error"
-                              : "Waiting"}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
 
@@ -738,6 +640,7 @@ export default function DriverTripDetails() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <span>VEHICLE</span>
+
                     <h2>Bus Information</h2>
                   </div>
                 </div>
@@ -749,17 +652,20 @@ export default function DriverTripDetails() {
 
                   <div className={styles.busDetails}>
                     <strong>{trip.schedule.bus_number}</strong>
+
                     <span>{trip.schedule.operator_name || "Bus Operator"}</span>
                   </div>
 
                   <div className={styles.busMeta}>
                     <div>
                       <span>Type</span>
+
                       <strong>{trip.schedule.bus_type || "Bus"}</strong>
                     </div>
 
                     <div>
                       <span>Total Seats</span>
+
                       <strong>{trip.schedule.total_seats || "—"}</strong>
                     </div>
                   </div>
@@ -770,6 +676,7 @@ export default function DriverTripDetails() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <span>ROUTE</span>
+
                     <h2>Pickup & Drop-off Stops</h2>
                   </div>
                 </div>
@@ -778,6 +685,7 @@ export default function DriverTripDetails() {
                   <div className={styles.stopCard}>
                     <div className={styles.stopCardHeader}>
                       <FaMapMarkerAlt />
+
                       <h3>Pickup Points</h3>
                     </div>
 
@@ -793,6 +701,7 @@ export default function DriverTripDetails() {
 
                             <div>
                               <strong>{stop.stop_name}</strong>
+
                               {stop.address && <span>{stop.address}</span>}
 
                               {stop.stop_time && (
@@ -808,6 +717,7 @@ export default function DriverTripDetails() {
                   <div className={styles.stopCard}>
                     <div className={styles.stopCardHeader}>
                       <FaMapMarkerAlt />
+
                       <h3>Drop-off Points</h3>
                     </div>
 
@@ -823,6 +733,7 @@ export default function DriverTripDetails() {
 
                             <div>
                               <strong>{stop.stop_name}</strong>
+
                               {stop.address && <span>{stop.address}</span>}
 
                               {stop.stop_time && (
@@ -841,6 +752,7 @@ export default function DriverTripDetails() {
                 <div className={styles.sectionHeader}>
                   <div>
                     <span>PASSENGERS</span>
+
                     <h2>Passenger Manifest</h2>
                   </div>
 
@@ -853,7 +765,9 @@ export default function DriverTripDetails() {
                 {trip.passengers.length === 0 ? (
                   <div className={styles.emptyCard}>
                     <FaUser />
+
                     <h3>No confirmed passengers</h3>
+
                     <p>
                       There are currently no confirmed passengers for this trip.
                     </p>
@@ -865,9 +779,13 @@ export default function DriverTripDetails() {
                         <thead>
                           <tr>
                             <th>Seat</th>
+
                             <th>Passenger</th>
+
                             <th>Pickup</th>
+
                             <th>Drop-off</th>
+
                             <th>Status</th>
                           </tr>
                         </thead>
@@ -886,6 +804,7 @@ export default function DriverTripDetails() {
                               <td>
                                 <div className={styles.passengerCell}>
                                   <strong>{passenger.passenger_name}</strong>
+
                                   {passenger.passenger_mobile && (
                                     <span>{passenger.passenger_mobile}</span>
                                   )}
@@ -895,6 +814,7 @@ export default function DriverTripDetails() {
                               <td>
                                 <div className={styles.locationCell}>
                                   <strong>{passenger.pickup_point}</strong>
+
                                   {passenger.pickup_time && (
                                     <span>
                                       {formatTime(passenger.pickup_time)}
@@ -906,6 +826,7 @@ export default function DriverTripDetails() {
                               <td>
                                 <div className={styles.locationCell}>
                                   <strong>{passenger.dropoff_point}</strong>
+
                                   {passenger.dropoff_time && (
                                     <span>
                                       {formatTime(passenger.dropoff_time)}

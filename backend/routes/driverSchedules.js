@@ -16,33 +16,40 @@ router.use((req, res, next) => {
   next();
 });
 
+const scheduleSelect = `
+  SELECT
+    da.assignment_id,
+    da.schedule_id,
+    da.assigned_at,
+    COALESCE(dto.status, 'not_started') AS operation_status,
+    TO_CHAR(s.travel_date, 'YYYY-MM-DD') AS travel_date,
+    s.departure_time,
+    s.arrival_time,
+    s.fare,
+    s.status AS schedule_status,
+    b.bus_id,
+    b.bus_number,
+    b.bus_type,
+    b.total_seats,
+    r.route_id,
+    r.origin,
+    r.destination
+  FROM driver_assignments da
+  INNER JOIN schedules s
+    ON da.schedule_id = s.schedule_id
+  INNER JOIN buses b
+    ON s.bus_id = b.bus_id
+  INNER JOIN routes r
+    ON s.route_id = r.route_id
+  LEFT JOIN driver_trip_operations dto
+    ON dto.assignment_id = da.assignment_id
+`;
+
 router.get("/schedules", async (req, res) => {
   try {
     const result = await pool.query(
-      `
-      SELECT
-        da.assignment_id,
-        da.schedule_id,
-        da.assigned_at,
-        s.travel_date,
-        s.departure_time,
-        s.arrival_time,
-        s.fare,
-        s.status AS schedule_status,
-        b.bus_id,
-        b.bus_number,
-        b.bus_type,
-        b.total_seats,
-        r.route_id,
-        r.origin,
-        r.destination
-      FROM driver_assignments da
-      INNER JOIN schedules s
-        ON da.schedule_id = s.schedule_id
-      INNER JOIN buses b
-        ON s.bus_id = b.bus_id
-      INNER JOIN routes r
-        ON s.route_id = r.route_id
+      scheduleSelect +
+        `
       WHERE da.driver_id = $1
         AND da.status = 'active'
       ORDER BY
@@ -74,30 +81,8 @@ router.get("/schedules/:scheduleId", async (req, res) => {
     }
 
     const result = await pool.query(
-      `
-      SELECT
-        da.assignment_id,
-        da.schedule_id,
-        da.assigned_at,
-        s.travel_date,
-        s.departure_time,
-        s.arrival_time,
-        s.fare,
-        s.status AS schedule_status,
-        b.bus_id,
-        b.bus_number,
-        b.bus_type,
-        b.total_seats,
-        r.route_id,
-        r.origin,
-        r.destination
-      FROM driver_assignments da
-      INNER JOIN schedules s
-        ON da.schedule_id = s.schedule_id
-      INNER JOIN buses b
-        ON s.bus_id = b.bus_id
-      INNER JOIN routes r
-        ON s.route_id = r.route_id
+      scheduleSelect +
+        `
       WHERE da.schedule_id = $1
         AND da.driver_id = $2
         AND da.status = 'active'
@@ -106,7 +91,7 @@ router.get("/schedules/:scheduleId", async (req, res) => {
       [Number(scheduleId), req.user.user_id],
     );
 
-    if (result.rows.length === 0) {
+    if (!result.rows.length) {
       return res.status(404).json({
         message: "Assigned schedule not found.",
       });
@@ -118,6 +103,47 @@ router.get("/schedules/:scheduleId", async (req, res) => {
 
     return res.status(500).json({
       message: "Failed to fetch schedule details.",
+    });
+  }
+});
+
+router.get("/profile", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `
+      SELECT
+        u.first_name,
+        u.last_name,
+        u.username,
+        u.email,
+        u.mobile,
+        dp.license_number,
+        TO_CHAR(
+          dp.license_expiry,
+          'YYYY-MM-DD'
+        ) AS license_expiry,
+        dp.employment_status
+      FROM users u
+      LEFT JOIN driver_profiles dp
+        ON dp.user_id = u.user_id
+      WHERE u.user_id = $1
+        AND u.role = 'driver'
+      `,
+      [req.user.user_id],
+    );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        message: "Profile not found.",
+      });
+    }
+
+    return res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Driver profile error:", error);
+
+    return res.status(500).json({
+      message: "Failed to load profile.",
     });
   }
 });

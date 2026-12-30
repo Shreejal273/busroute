@@ -6,7 +6,6 @@ import {
   FaBus,
   FaChevronDown,
   FaHome,
-  FaMapMarkedAlt,
   FaSignOutAlt,
   FaTachometerAlt,
   FaTicketAlt,
@@ -189,11 +188,6 @@ export default function UserNavbar() {
         <NavLink to="/bookings" className={navClass}>
           <FaTicketAlt />
           <span>My Bookings</span>
-        </NavLink>
-
-        <NavLink to="/tracking" className={navClass}>
-          <FaMapMarkedAlt />
-          <span>Track Bus</span>
         </NavLink>
       </div>
 
@@ -426,11 +420,6 @@ export default function UserNavbar() {
             <NavLink to="/bookings" className={navClass} onClick={closeMenu}>
               <FaTicketAlt />
               <span>My Bookings</span>
-            </NavLink>
-
-            <NavLink to="/tracking" className={navClass} onClick={closeMenu}>
-              <FaMapMarkedAlt />
-              <span>Track Bus</span>
             </NavLink>
 
             <NavLink

@@ -3,7 +3,6 @@ const pool = require("../config/database");
 
 const router = express.Router();
 
-// GET /api/buses?from=Kathmandu&to=Pokhara&date=2026-12-20
 router.get("/", async (req, res) => {
   try {
     const { from, to, date } = req.query;
@@ -62,7 +61,18 @@ router.get("/", async (req, res) => {
         AND s.travel_date = $3::date
         AND (
           s.status IS NULL
-          OR LOWER(s.status) = 'scheduled'
+          OR LOWER(TRIM(s.status)) = 'scheduled'
+        )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM driver_assignments da
+          JOIN driver_trip_operations dto
+            ON dto.assignment_id = da.assignment_id
+          WHERE da.schedule_id = s.schedule_id
+            AND LOWER(TRIM(COALESCE(dto.status, ''))) IN (
+              'in_progress',
+              'completed'
+            )
         )
       ORDER BY s.departure_time ASC
       `,

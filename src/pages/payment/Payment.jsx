@@ -22,96 +22,46 @@ export default function Payment() {
 
   const bookingState = location.state || {};
 
-  /*
-  |--------------------------------------------------------------------------
-  | BOOKING STATE
-  |--------------------------------------------------------------------------
-  */
-
   const {
     bus,
     scheduleId,
-
     from,
     to,
-
     departureDate,
     returnDate,
-
     departureTime,
     arrivalTime,
-
     selectedSeats = [],
-
     totalFare = 0,
-
     tripType = "oneway",
-
     passenger,
-
     pickupStopId,
     pickupPoint,
     pickupAddress,
     pickupTime,
-
     dropoffStopId,
     dropoffPoint,
     dropoffAddress,
     dropoffTime,
-
     departureLeg,
     returnLeg,
-
     legs: incomingLegs = [],
-
     ...restBookingState
   } = bookingState;
 
-  const [paymentMethod, setPaymentMethod] = useState("esewa");
-
+  const [paymentMethod] = useState("esewa");
   const [processing, setProcessing] = useState(false);
-
   const [error, setError] = useState("");
 
-  const isRoundTrip = tripType === "roundtrip";
-
-  /*
-  |--------------------------------------------------------------------------
-  | NORMALIZE BOOKING LEGS
-  |--------------------------------------------------------------------------
-  |
-  | The application's canonical structure is:
-  |
-  | One-way:
-  |
-  |   legs = [
-  |     departure
-  |   ]
-  |
-  | Round-trip:
-  |
-  |   legs = [
-  |     departure,
-  |     return
-  |   ]
-  |
-  |--------------------------------------------------------------------------
-  */
+  const isRoundTrip = tripType === "roundtrip" || tripType === "round-trip";
 
   const bookingLegs = useMemo(() => {
-    /*
-    |--------------------------------------------------------------------------
-    | ROUND-TRIP / EXPLICIT LEGS
-    |--------------------------------------------------------------------------
-    */
-
     if (departureLeg || returnLeg) {
       const normalized = [];
 
       if (departureLeg) {
         normalized.push({
           ...departureLeg,
-
           legType: "departure",
         });
       }
@@ -119,7 +69,6 @@ export default function Payment() {
       if (returnLeg) {
         normalized.push({
           ...returnLeg,
-
           legType: "return",
         });
       }
@@ -127,29 +76,13 @@ export default function Payment() {
       return normalized;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | NORMALIZED LEGS FROM BOOKING SUMMARY
-    |--------------------------------------------------------------------------
-    */
-
     if (Array.isArray(incomingLegs) && incomingLegs.length > 0) {
       return incomingLegs.map((leg, index) => ({
         ...leg,
-
         legType:
           leg.legType || leg.leg_type || (index === 0 ? "departure" : "return"),
       }));
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | LEGACY ONE-WAY FALLBACK
-    |--------------------------------------------------------------------------
-    |
-    | Keeps the existing one-way flow working.
-    |--------------------------------------------------------------------------
-    */
 
     if (
       scheduleId &&
@@ -160,37 +93,22 @@ export default function Payment() {
       return [
         {
           legType: "departure",
-
           bus,
-
           scheduleId,
-
           from,
           to,
-
           travelDate: departureDate,
-
           departureTime,
           arrivalTime,
-
           selectedSeats,
-
           pickupStopId: pickupStopId || null,
-
           pickupPoint: pickupPoint || "",
-
           pickupAddress: pickupAddress || "",
-
           pickupTime: pickupTime || null,
-
           dropoffStopId: dropoffStopId || null,
-
           dropoffPoint: dropoffPoint || "",
-
           dropoffAddress: dropoffAddress || "",
-
           dropoffTime: dropoffTime || null,
-
           fare:
             Number(bus?.fare) ||
             Number(totalFare || 0) / Math.max(selectedSeats.length, 1),
@@ -203,38 +121,24 @@ export default function Payment() {
     departureLeg,
     returnLeg,
     incomingLegs,
-
     scheduleId,
     departureDate,
-
     selectedSeats,
-
     bus,
-
     from,
     to,
-
     departureTime,
     arrivalTime,
-
     pickupStopId,
     pickupPoint,
     pickupAddress,
     pickupTime,
-
     dropoffStopId,
     dropoffPoint,
     dropoffAddress,
     dropoffTime,
-
     totalFare,
   ]);
-
-  /*
-  |--------------------------------------------------------------------------
-  | GET DEPARTURE / RETURN LEG
-  |--------------------------------------------------------------------------
-  */
 
   const departureBookingLeg =
     bookingLegs.find(
@@ -249,12 +153,6 @@ export default function Payment() {
     ) ||
     bookingLegs[1] ||
     null;
-
-  /*
-  |--------------------------------------------------------------------------
-  | FORMATTERS
-  |--------------------------------------------------------------------------
-  */
 
   const formatTime = (time) => {
     if (!time) {
@@ -296,12 +194,6 @@ export default function Payment() {
     });
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | FARE HELPERS
-  |--------------------------------------------------------------------------
-  */
-
   const getLegFare = (leg) => {
     if (!leg) {
       return 0;
@@ -309,13 +201,13 @@ export default function Payment() {
 
     const fare = Number(leg.fare);
 
-    if (!Number.isNaN(fare) && fare >= 0) {
+    if (Number.isFinite(fare) && fare >= 0) {
       return fare;
     }
 
     const busFare = Number(leg.bus?.fare);
 
-    if (!Number.isNaN(busFare) && busFare >= 0) {
+    if (Number.isFinite(busFare) && busFare >= 0) {
       return busFare;
     }
 
@@ -331,23 +223,8 @@ export default function Payment() {
   };
 
   const getLegTotal = (leg) => {
-    const seats = getLegSeats(leg);
-
-    return getLegFare(leg) * seats.length;
+    return getLegFare(leg) * getLegSeats(leg).length;
   };
-
-  /*
-  |--------------------------------------------------------------------------
-  | TOTAL
-  |--------------------------------------------------------------------------
-  |
-  | Never trust a stale total from the frontend.
-  |
-  | Calculate it from:
-  |
-  |   fare × seats
-  |--------------------------------------------------------------------------
-  */
 
   const calculatedTotal = bookingLegs.reduce(
     (sum, leg) => sum + getLegTotal(leg),
@@ -357,58 +234,32 @@ export default function Payment() {
   const displayTotal =
     calculatedTotal > 0 ? calculatedTotal : Number(totalFare || 0);
 
-  /*
-  |--------------------------------------------------------------------------
-  | BUILD STATE FOR BACK NAVIGATION / CONFIRMATION
-  |--------------------------------------------------------------------------
-  */
-
   const buildBookingState = () => ({
     ...restBookingState,
-
     bus,
-
     scheduleId,
-
     from,
     to,
-
     departureDate,
     returnDate,
-
     departureTime,
     arrivalTime,
-
     selectedSeats,
-
     totalFare: displayTotal,
-
     tripType,
-
     passenger,
-
     pickupStopId,
     pickupPoint,
     pickupAddress,
     pickupTime,
-
     dropoffStopId,
     dropoffPoint,
     dropoffAddress,
     dropoffTime,
-
     departureLeg: departureBookingLeg,
-
     returnLeg: returnBookingLeg,
-
     legs: bookingLegs,
   });
-
-  /*
-  |--------------------------------------------------------------------------
-  | VALIDATION
-  |--------------------------------------------------------------------------
-  */
 
   const validateBooking = () => {
     if (!passenger) {
@@ -417,12 +268,6 @@ export default function Payment() {
         "Please return to passenger details."
       );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | DEPARTURE
-    |--------------------------------------------------------------------------
-    */
 
     if (!departureBookingLeg) {
       return "Departure journey is missing.";
@@ -442,12 +287,6 @@ export default function Payment() {
     ) {
       return "No departure seats were selected.";
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | ROUND-TRIP
-    |--------------------------------------------------------------------------
-    */
 
     if (isRoundTrip) {
       if (!returnBookingLeg) {
@@ -473,12 +312,6 @@ export default function Payment() {
       }
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | EXACT LEG COUNT
-    |--------------------------------------------------------------------------
-    */
-
     if (isRoundTrip && bookingLegs.length !== 2) {
       return "Round-trip booking requires exactly two journeys.";
     }
@@ -487,33 +320,15 @@ export default function Payment() {
       return "One-way booking must contain exactly one journey.";
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | FARE
-    |--------------------------------------------------------------------------
-    */
-
-    if (!displayTotal || displayTotal <= 0) {
+    if (!Number.isFinite(displayTotal) || displayTotal <= 0) {
       return "Invalid booking fare.";
     }
 
     return "";
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | PAYMENT / BOOKING
-  |--------------------------------------------------------------------------
-  */
-
   const handlePayment = async () => {
     setError("");
-
-    /*
-      |--------------------------------------------------------------------------
-      | AUTH
-      |--------------------------------------------------------------------------
-      */
 
     const token = localStorage.getItem("token");
 
@@ -527,12 +342,6 @@ export default function Payment() {
 
       return;
     }
-
-    /*
-      |--------------------------------------------------------------------------
-      | VALIDATE
-      |--------------------------------------------------------------------------
-      */
 
     const validationError = validateBooking();
 
@@ -550,43 +359,21 @@ export default function Payment() {
     setProcessing(true);
 
     try {
-      /*
-        |--------------------------------------------------------------------------
-        | CONVERT FRONTEND LEGS TO BACKEND FORMAT
-        |--------------------------------------------------------------------------
-        */
-
       const apiLegs = bookingLegs.map((leg) => ({
         legType: leg.legType || leg.leg_type || "departure",
-
         scheduleId: Number(leg.scheduleId),
-
         travelDate: leg.travelDate,
-
         selectedSeats: Array.isArray(leg.selectedSeats)
           ? leg.selectedSeats
           : [],
-
         pickupStopId: leg.pickupStopId ? Number(leg.pickupStopId) : null,
-
         dropoffStopId: leg.dropoffStopId ? Number(leg.dropoffStopId) : null,
-
         pickupPoint: leg.pickupPoint || null,
-
         pickupTime: leg.pickupTime || null,
-
         dropoffPoint: leg.dropoffPoint || null,
-
         dropoffTime: leg.dropoffTime || null,
-
         fare: Number(getLegFare(leg)),
       }));
-
-      /*
-        |--------------------------------------------------------------------------
-        | EXTRA SAFETY
-        |--------------------------------------------------------------------------
-        */
 
       if (!apiLegs.length) {
         throw new Error("No booking journeys were found.");
@@ -604,92 +391,32 @@ export default function Payment() {
         );
       }
 
-      /*
-        |--------------------------------------------------------------------------
-        | SEND ONE BOOKING REQUEST
-        |--------------------------------------------------------------------------
-        |
-        | IMPORTANT:
-        |
-        | Round trip is NOT sent as two requests.
-        |
-        | One request creates:
-        |
-        |   bookings
-        |        ↓
-        |   departure booking_leg
-        |        +
-        |   return booking_leg
-        |
-        | inside one backend transaction.
-        |--------------------------------------------------------------------------
-        */
-
       const response = await fetch(`${API_URL}/api/bookings`, {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
-
           Authorization: `Bearer ${token}`,
         },
-
         body: JSON.stringify({
-          /*
-                |--------------------------------------------------------------
-                | MAIN BOOKING INFORMATION
-                |--------------------------------------------------------------
-                */
-
+          initiatePayment: true,
           tripType,
-
           passenger,
-
           paymentMethod,
-
           totalFare: Number(displayTotal),
-
-          /*
-                |--------------------------------------------------------------
-                | NEW LEG-AWARE STRUCTURE
-                |--------------------------------------------------------------
-                */
-
           legs: apiLegs,
-
-          /*
-                |--------------------------------------------------------------
-                | LEGACY FIELDS
-                |--------------------------------------------------------------
-                |
-                | Keep these temporarily so the existing backend / older
-                | compatibility paths continue to work.
-                |
-                */
-
           scheduleId: departureBookingLeg
             ? Number(departureBookingLeg.scheduleId)
             : null,
-
           travelDate: departureBookingLeg?.travelDate || null,
-
           selectedSeats: departureBookingLeg?.selectedSeats || [],
-
           pickupStopId: departureBookingLeg?.pickupStopId
             ? Number(departureBookingLeg.pickupStopId)
             : null,
-
           dropoffStopId: departureBookingLeg?.dropoffStopId
             ? Number(departureBookingLeg.dropoffStopId)
             : null,
         }),
       });
-
-      /*
-        |--------------------------------------------------------------------------
-        | RESPONSE
-        |--------------------------------------------------------------------------
-        */
 
       let data = {};
 
@@ -699,27 +426,14 @@ export default function Payment() {
         data = {};
       }
 
-      /*
-        |--------------------------------------------------------------------------
-        | AUTH ERROR
-        |--------------------------------------------------------------------------
-        */
-
       if (response.status === 401) {
         localStorage.removeItem("token");
-
         localStorage.removeItem("user");
 
         setError("Your login session has expired. Please login again.");
 
         return;
       }
-
-      /*
-        |--------------------------------------------------------------------------
-        | SEAT CONFLICT
-        |--------------------------------------------------------------------------
-        */
 
       if (response.status === 409) {
         const bookedSeats = Array.isArray(data.bookedSeats)
@@ -746,52 +460,34 @@ export default function Payment() {
         return;
       }
 
-      /*
-        |--------------------------------------------------------------------------
-        | OTHER SERVER ERROR
-        |--------------------------------------------------------------------------
-        */
-
       if (!response.ok) {
         throw new Error(data.message || "Failed to create booking.");
       }
 
-      /*
-        |--------------------------------------------------------------------------
-        | BOOKING ID
-        |--------------------------------------------------------------------------
-        */
-
-      if (!data.bookingId) {
-        throw new Error("Booking was created, but no booking ID was returned.");
+      if (!data.bookingId || !data.transactionUuid) {
+        throw new Error(
+          "Booking was created, but payment information was not returned. Check your bookings before trying again.",
+        );
       }
 
-      /*
-        |--------------------------------------------------------------------------
-        | SUCCESS
-        |--------------------------------------------------------------------------
-        */
-
-      navigate("/booking-confirmation", {
+      navigate("/mock-payment", {
         state: {
-          ...buildBookingState(),
-
           bookingId: data.bookingId,
-
-          paymentMethod,
-
-          /*
-                Keep the exact legs that were submitted.
-              */
-
-          legs: bookingLegs,
+          transactionUuid: data.transactionUuid,
+          paymentId: data.paymentId,
+          amount: data.amount,
+          expiresAt: data.expiresAt,
+          tripType,
+          passenger,
+          legs: data.legs || [],
+          bookingState: buildBookingState(),
         },
       });
     } catch (error) {
       console.error("Payment / booking error:", error);
 
       setError(
-        error.message || "Unable to complete the booking. Please try again.",
+        error.message || "Unable to initialize payment. Please try again.",
       );
 
       window.scrollTo({
@@ -803,12 +499,6 @@ export default function Payment() {
     }
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | BACK TO REVIEW
-  |--------------------------------------------------------------------------
-  */
-
   const handleBack = () => {
     if (processing) {
       return;
@@ -818,12 +508,6 @@ export default function Payment() {
       state: buildBookingState(),
     });
   };
-
-  /*
-  |--------------------------------------------------------------------------
-  | EMPTY STATE
-  |--------------------------------------------------------------------------
-  */
 
   if (!bookingLegs.length || !passenger) {
     return (
@@ -844,12 +528,6 @@ export default function Payment() {
       </main>
     );
   }
-
-  /*
-  |--------------------------------------------------------------------------
-  | JOURNEY CARD
-  |--------------------------------------------------------------------------
-  */
 
   const renderLeg = (leg, title) => {
     if (!leg) {
@@ -874,8 +552,6 @@ export default function Payment() {
 
     return (
       <div className={Paymentcss.journeyBlock}>
-        {/* TITLE */}
-
         <div className={Paymentcss.journeyTitle}>
           <div className={Paymentcss.journeyTitleLeft}>
             <span>{title}</span>
@@ -887,8 +563,6 @@ export default function Payment() {
 
           <strong>Rs. {getLegTotal(leg).toLocaleString()}</strong>
         </div>
-
-        {/* OPERATOR */}
 
         <div className={Paymentcss.operator}>
           <div className={Paymentcss.busIcon}>
@@ -909,8 +583,6 @@ export default function Payment() {
           </div>
         </div>
 
-        {/* ROUTE */}
-
         <div className={Paymentcss.route}>
           <div className={Paymentcss.routePoint}>
             <span>FROM</span>
@@ -929,8 +601,6 @@ export default function Payment() {
           </div>
         </div>
 
-        {/* TIME */}
-
         <div className={Paymentcss.timeGrid}>
           <div>
             <span>DEPARTURE</span>
@@ -944,8 +614,6 @@ export default function Payment() {
             <strong>{formatTime(legArrivalTime)}</strong>
           </div>
         </div>
-
-        {/* DETAILS */}
 
         <div className={Paymentcss.details}>
           <div className={Paymentcss.detail}>
@@ -991,8 +659,6 @@ export default function Payment() {
           )}
         </div>
 
-        {/* LEG FARE */}
-
         <div className={Paymentcss.legFare}>
           <span>Journey Fare</span>
 
@@ -1002,16 +668,8 @@ export default function Payment() {
     );
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | PAGE
-  |--------------------------------------------------------------------------
-  */
-
   return (
     <main className={Paymentcss.page}>
-      {/* HEADER */}
-
       <header className={Paymentcss.headerSection}>
         <div className={Paymentcss.container}>
           <button
@@ -1029,18 +687,14 @@ export default function Payment() {
 
             <h1>Complete Your Booking</h1>
 
-            <p>Choose your payment method and confirm your journey.</p>
+            <p>Review your journey and continue to the payment.</p>
           </div>
         </div>
       </header>
 
-      {/* PAYMENT SECTION */}
-
       <section className={Paymentcss.paymentSection}>
         <div className={Paymentcss.container}>
           <div className={Paymentcss.layout}>
-            {/* LEFT */}
-
             <div className={Paymentcss.leftColumn}>
               <div className={Paymentcss.card}>
                 <div className={Paymentcss.cardHeader}>
@@ -1049,7 +703,7 @@ export default function Payment() {
 
                     <h2>Choose how you want to pay</h2>
 
-                    <p>Select one of the available payment methods.</p>
+                    <p>Select one of the available payment method.</p>
                   </div>
 
                   <div className={Paymentcss.paymentIcon}>
@@ -1057,25 +711,8 @@ export default function Payment() {
                   </div>
                 </div>
 
-                {/* PAYMENT METHODS */}
-
                 <div className={Paymentcss.methods}>
-                  {/* ESEWA */}
-
-                  <button
-                    type="button"
-                    className={
-                      paymentMethod === "esewa"
-                        ? Paymentcss.selectedMethod
-                        : Paymentcss.method
-                    }
-                    onClick={() => {
-                      setPaymentMethod("esewa");
-
-                      setError("");
-                    }}
-                    disabled={processing}
-                  >
+                  <div className={Paymentcss.selectedMethod}>
                     <div className={Paymentcss.methodIcon}>
                       <FaWallet />
                     </div>
@@ -1086,118 +723,13 @@ export default function Payment() {
                       <span>Pay using your eSewa wallet</span>
                     </div>
 
-                    {paymentMethod === "esewa" && (
-                      <div className={Paymentcss.checkIcon}>
-                        <FaCheck />
-                      </div>
-                    )}
-                  </button>
-
-                  {/* KHALTI */}
-
-                  <button
-                    type="button"
-                    className={
-                      paymentMethod === "khalti"
-                        ? Paymentcss.selectedMethod
-                        : Paymentcss.method
-                    }
-                    onClick={() => {
-                      setPaymentMethod("khalti");
-
-                      setError("");
-                    }}
-                    disabled={processing}
-                  >
-                    <div className={Paymentcss.methodIcon}>
-                      <FaWallet />
+                    <div className={Paymentcss.checkIcon}>
+                      <FaCheck />
                     </div>
-
-                    <div className={Paymentcss.methodText}>
-                      <strong>Khalti</strong>
-
-                      <span>Pay using your Khalti wallet</span>
-                    </div>
-
-                    {paymentMethod === "khalti" && (
-                      <div className={Paymentcss.checkIcon}>
-                        <FaCheck />
-                      </div>
-                    )}
-                  </button>
-
-                  {/* CARD */}
-
-                  <button
-                    type="button"
-                    className={
-                      paymentMethod === "card"
-                        ? Paymentcss.selectedMethod
-                        : Paymentcss.method
-                    }
-                    onClick={() => {
-                      setPaymentMethod("card");
-
-                      setError("");
-                    }}
-                    disabled={processing}
-                  >
-                    <div className={Paymentcss.methodIcon}>
-                      <FaCreditCard />
-                    </div>
-
-                    <div className={Paymentcss.methodText}>
-                      <strong>Debit / Credit Card</strong>
-
-                      <span>Pay using your bank card</span>
-                    </div>
-
-                    {paymentMethod === "card" && (
-                      <div className={Paymentcss.checkIcon}>
-                        <FaCheck />
-                      </div>
-                    )}
-                  </button>
-
-                  {/* COUNTER */}
-
-                  <button
-                    type="button"
-                    className={
-                      paymentMethod === "counter"
-                        ? Paymentcss.selectedMethod
-                        : Paymentcss.method
-                    }
-                    onClick={() => {
-                      setPaymentMethod("counter");
-
-                      setError("");
-                    }}
-                    disabled={processing}
-                  >
-                    <div className={Paymentcss.methodIcon}>
-                      <FaMoneyBillWave />
-                    </div>
-
-                    <div className={Paymentcss.methodText}>
-                      <strong>Pay at Counter</strong>
-
-                      <span>Pay directly at the bus counter</span>
-                    </div>
-
-                    {paymentMethod === "counter" && (
-                      <div className={Paymentcss.checkIcon}>
-                        <FaCheck />
-                      </div>
-                    )}
-                  </button>
+                  </div>
                 </div>
 
-                {/* ERROR */}
-
                 {error && <div className={Paymentcss.error}>{error}</div>}
-
-                {/* SECURITY */}
 
                 <div className={Paymentcss.security}>
                   <div className={Paymentcss.securityIcon}>
@@ -1205,10 +737,10 @@ export default function Payment() {
                   </div>
 
                   <div>
-                    <strong>Secure Booking</strong>
+                    <strong>Secure booking</strong>
 
                     <span>
-                      Your booking information is securely processed and
+                      your booking information is secure processed and
                       protected.
                     </span>
                   </div>
@@ -1217,8 +749,6 @@ export default function Payment() {
                 </div>
               </div>
             </div>
-
-            {/* RIGHT SUMMARY */}
 
             <aside className={Paymentcss.summaryCard}>
               <div className={Paymentcss.summaryHeader}>
@@ -1233,18 +763,12 @@ export default function Payment() {
                 </div>
               </div>
 
-              {/* DEPARTURE */}
-
               {renderLeg(
                 departureBookingLeg,
                 isRoundTrip ? "DEPARTURE JOURNEY" : "YOUR JOURNEY",
               )}
 
-              {/* RETURN */}
-
               {isRoundTrip && renderLeg(returnBookingLeg, "RETURN JOURNEY")}
-
-              {/* TOTAL */}
 
               <div className={Paymentcss.total}>
                 <div className={Paymentcss.totalLabel}>
@@ -1256,8 +780,6 @@ export default function Payment() {
                 <strong>Rs. {Number(displayTotal).toLocaleString()}</strong>
               </div>
 
-              {/* CONFIRM */}
-
               <button
                 type="button"
                 className={Paymentcss.confirmButton}
@@ -1265,16 +787,13 @@ export default function Payment() {
                 disabled={processing}
               >
                 <span>
-                  {processing ? "Processing Booking..." : "Confirm & Pay"}
+                  {processing
+                    ? "Preparing Checkout..."
+                    : "Continue to eSewa Payment"}
                 </span>
 
                 {!processing && <FaArrowRight />}
               </button>
-
-              <p className={Paymentcss.terms}>
-                By confirming this booking, you agree to the booking terms and
-                conditions.
-              </p>
             </aside>
           </div>
         </div>

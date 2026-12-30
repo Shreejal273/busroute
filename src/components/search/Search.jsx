@@ -30,7 +30,6 @@ export default function Search() {
 
   const [error, setError] = useState("");
 
-  // Load active cities from the database.
   useEffect(() => {
     const fetchCities = async () => {
       try {
@@ -39,20 +38,31 @@ export default function Search() {
 
         const response = await fetch(`${API_URL}/route-cities`);
 
+        const data = await response.json();
+
         if (!response.ok) {
-          throw new Error("Failed to load cities.");
+          throw new Error(data.message || "Failed to load cities.");
         }
 
-        const locations = await response.json();
-
-        if (!Array.isArray(locations)) {
-          throw new Error("Invalid stop locations response.");
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid cities response.");
         }
 
-        // Extract unique city names from active stop locations.
         const uniqueCities = [
           ...new Set(
-            locations.map((location) => location.city?.trim()).filter(Boolean),
+            data
+              .map((city) => {
+                if (typeof city === "string") {
+                  return city.trim();
+                }
+
+                if (city && typeof city.city === "string") {
+                  return city.city.trim();
+                }
+
+                return "";
+              })
+              .filter(Boolean),
           ),
         ].sort((a, b) => a.localeCompare(b));
 

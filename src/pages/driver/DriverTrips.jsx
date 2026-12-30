@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
+
 import { Navigate, useNavigate } from "react-router-dom";
+
 import {
   FaArrowRight,
   FaBus,
@@ -13,15 +15,14 @@ import {
 } from "react-icons/fa";
 
 import styles from "./DriverTrips.module.css";
+
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const API_URL = "http://localhost:5000/api";
 const APP_TIMEZONE = "Asia/Kathmandu";
 
 function getDateOnly(value) {
-  if (!value) {
-    return "";
-  }
+  if (!value) return "";
 
   const raw = String(value).trim();
 
@@ -36,26 +37,31 @@ function getDateOnly(value) {
     return match ? match[1] : "";
   }
 
-  return new Intl.DateTimeFormat("en-CA", {
+  const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: APP_TIMEZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(parsed);
+  })
+    .formatToParts(parsed)
+    .filter((part) => ["year", "month", "day"].includes(part.type))
+    .reduce(
+      (parts, part) => ({
+        ...parts,
+        [part.type]: part.value,
+      }),
+      {},
+    );
+
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function formatDate(value) {
   const dateOnly = getDateOnly(value);
 
-  if (!dateOnly) {
-    return "Date unavailable";
-  }
+  if (!dateOnly) return "Date unavailable";
 
   const date = new Date(`${dateOnly}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) {
-    return dateOnly;
-  }
 
   return date.toLocaleDateString("en-US", {
     weekday: "short",
@@ -66,9 +72,7 @@ function formatDate(value) {
 }
 
 function formatTime(value) {
-  if (!value) {
-    return "Time unavailable";
-  }
+  if (!value) return "Time unavailable";
 
   const [hours, minutes] = String(value).split(":").map(Number);
 
@@ -77,6 +81,7 @@ function formatTime(value) {
   }
 
   const date = new Date();
+
   date.setHours(hours, minutes, 0, 0);
 
   return date.toLocaleTimeString("en-US", {
@@ -87,18 +92,95 @@ function formatTime(value) {
 
 function getInitials(user) {
   const first = user?.first_name?.charAt(0) || "";
+
   const last = user?.last_name?.charAt(0) || "";
 
   return `${first}${last}`.toUpperCase() || "DR";
 }
 
+function getTripCategory(schedule, todayDate) {
+  const operationStatus = schedule.operation_status || "not_started";
+
+  if (operationStatus === "completed") {
+    return "completed";
+  }
+
+  if (operationStatus === "in_progress") {
+    return "in_progress";
+  }
+
+  const scheduleDate = getDateOnly(schedule.travel_date);
+
+  if (!scheduleDate) {
+    return "unknown";
+  }
+
+  if (scheduleDate === todayDate) {
+    return "today";
+  }
+
+  if (scheduleDate > todayDate) {
+    return "upcoming";
+  }
+
+  return "past";
+}
+
+function getTripStatus(schedule, todayDate) {
+  const category = getTripCategory(schedule, todayDate);
+
+  if (category === "completed") {
+    return {
+      label: "Completed",
+      className: styles.completedStatus,
+    };
+  }
+
+  if (category === "in_progress") {
+    return {
+      label: "In Progress",
+      className: styles.todayStatus,
+    };
+  }
+
+  if (category === "today") {
+    return {
+      label: "Today",
+      className: styles.todayStatus,
+    };
+  }
+
+  if (category === "upcoming") {
+    return {
+      label: "Upcoming",
+      className: styles.upcomingStatus,
+    };
+  }
+
+  if (category === "past") {
+    return {
+      label: "Not Completed",
+      className: styles.upcomingStatus,
+    };
+  }
+
+  return {
+    label: "Unknown",
+    className: styles.upcomingStatus,
+  };
+}
+
 export default function DriverTrips() {
   const navigate = useNavigate();
+
   const { user, token, isLoggedIn, logout } = useAuth();
 
   const [schedules, setSchedules] = useState([]);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
+
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
@@ -126,6 +208,7 @@ export default function DriverTrips() {
         setSchedules(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Driver trips error:", err);
+
         setError(err.message || "Unable to load assigned trips.");
       } finally {
         setLoading(false);
@@ -140,49 +223,82 @@ export default function DriverTrips() {
   const sortedSchedules = useMemo(() => {
     return [...schedules].sort((a, b) => {
       const firstDate = getDateOnly(a.travel_date);
+
       const secondDate = getDateOnly(b.travel_date);
+
+      const firstTime = String(a.departure_time || "");
+
+      const secondTime = String(b.departure_time || "");
+
+      if (filter === "completed") {
+        const firstCompletedDate = a.completed_at
+          ? new Date(a.completed_at).getTime() || 0
+          : 0;
+
+        const secondCompletedDate = b.completed_at
+          ? new Date(b.completed_at).getTime() || 0
+          : 0;
+
+        if (firstCompletedDate !== secondCompletedDate) {
+          return secondCompletedDate - firstCompletedDate;
+        }
+
+        if (firstDate !== secondDate) {
+          return secondDate.localeCompare(firstDate);
+        }
+
+        return secondTime.localeCompare(firstTime);
+      }
+
+      if (filter === "all") {
+        const firstPast = firstDate && firstDate < todayDate;
+        const secondPast = secondDate && secondDate < todayDate;
+
+        if (Boolean(firstPast) !== Boolean(secondPast)) {
+          return firstPast ? 1 : -1;
+        }
+
+        if (firstPast && secondPast) {
+          if (firstDate !== secondDate) {
+            return secondDate.localeCompare(firstDate);
+          }
+
+          return secondTime.localeCompare(firstTime);
+        }
+      }
 
       if (firstDate !== secondDate) {
         return firstDate.localeCompare(secondDate);
       }
 
-      return String(a.departure_time || "").localeCompare(
-        String(b.departure_time || ""),
-      );
+      return firstTime.localeCompare(secondTime);
     });
-  }, [schedules]);
+  }, [schedules, filter, todayDate]);
 
   const filteredSchedules = useMemo(() => {
     return sortedSchedules.filter((schedule) => {
-      const scheduleDate = getDateOnly(schedule.travel_date);
-
-      if (filter === "today") {
-        return scheduleDate === todayDate;
+      if (filter === "all") {
+        return true;
       }
 
-      if (filter === "upcoming") {
-        return scheduleDate >= todayDate;
-      }
-
-      if (filter === "completed") {
-        return scheduleDate < todayDate;
-      }
-
-      return true;
+      return getTripCategory(schedule, todayDate) === filter;
     });
   }, [sortedSchedules, filter, todayDate]);
 
   const counts = useMemo(() => {
     return {
       all: schedules.length,
+
       today: schedules.filter(
-        (schedule) => getDateOnly(schedule.travel_date) === todayDate,
+        (schedule) => getTripCategory(schedule, todayDate) === "today",
       ).length,
+
       upcoming: schedules.filter(
-        (schedule) => getDateOnly(schedule.travel_date) >= todayDate,
+        (schedule) => getTripCategory(schedule, todayDate) === "upcoming",
       ).length,
+
       completed: schedules.filter(
-        (schedule) => getDateOnly(schedule.travel_date) < todayDate,
+        (schedule) => getTripCategory(schedule, todayDate) === "completed",
       ).length,
     };
   }, [schedules, todayDate]);
@@ -242,7 +358,7 @@ export default function DriverTrips() {
           <button
             type="button"
             className={styles.navLink}
-            onClick={() => navigate("/driver#profile")}
+            onClick={() => navigate("/driver/profile")}
           >
             <FaIdCard />
             <span>My Profile</span>
@@ -263,6 +379,7 @@ export default function DriverTrips() {
         <header className={styles.header}>
           <div>
             <span className={styles.headerLabel}>BUSROUTE DRIVER</span>
+
             <h1>My Trips</h1>
           </div>
 
@@ -273,6 +390,7 @@ export default function DriverTrips() {
               <strong>
                 {user?.first_name || "Driver"} {user?.last_name || ""}
               </strong>
+
               <span>Driver</span>
             </div>
           </div>
@@ -282,7 +400,9 @@ export default function DriverTrips() {
           <section className={styles.pageIntro}>
             <div>
               <span className={styles.pageEyebrow}>TRIP MANAGEMENT</span>
+
               <h2>My Trips</h2>
+
               <p>View and manage all schedules assigned to you.</p>
             </div>
 
@@ -343,6 +463,7 @@ export default function DriverTrips() {
           {loading ? (
             <section className={styles.loadingCard}>
               <div className={styles.spinner} />
+
               <span>Loading your trips...</span>
             </section>
           ) : filteredSchedules.length === 0 ? (
@@ -371,8 +492,14 @@ export default function DriverTrips() {
             <section className={styles.tripList}>
               {filteredSchedules.map((schedule) => {
                 const scheduleDate = getDateOnly(schedule.travel_date);
+
                 const isToday = scheduleDate === todayDate;
-                const isCompleted = scheduleDate < todayDate;
+
+                const status = getTripStatus(schedule, todayDate);
+
+                const displayDate = scheduleDate
+                  ? new Date(`${scheduleDate}T00:00:00`)
+                  : null;
 
                 return (
                   <article
@@ -384,27 +511,29 @@ export default function DriverTrips() {
                         <span>{isToday ? "TODAY" : "TRIP"}</span>
 
                         <strong>
-                          {new Date(
-                            `${scheduleDate}T00:00:00`,
-                          ).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                          {displayDate
+                            ? displayDate.toLocaleDateString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                              })
+                            : "--"}
                         </strong>
 
                         <small>
-                          {new Date(
-                            `${scheduleDate}T00:00:00`,
-                          ).toLocaleDateString("en-US", {
-                            weekday: "short",
-                          })}
+                          {displayDate
+                            ? displayDate.toLocaleDateString("en-US", {
+                                weekday: "short",
+                              })
+                            : ""}
                         </small>
                       </div>
 
                       <div className={styles.tripRoute}>
                         <div className={styles.routePoint}>
                           <span>DEPARTURE</span>
+
                           <strong>{schedule.origin}</strong>
+
                           <small>{formatTime(schedule.departure_time)}</small>
                         </div>
 
@@ -416,7 +545,9 @@ export default function DriverTrips() {
 
                         <div className={styles.routePoint}>
                           <span>ARRIVAL</span>
+
                           <strong>{schedule.destination}</strong>
+
                           <small>{formatTime(schedule.arrival_time)}</small>
                         </div>
                       </div>
@@ -428,26 +559,13 @@ export default function DriverTrips() {
 
                         <div>
                           <strong>{schedule.bus_number}</strong>
+
                           <span>{schedule.bus_type || "Bus"}</span>
                         </div>
                       </div>
 
                       <div className={styles.tripStatus}>
-                        <span
-                          className={
-                            isCompleted
-                              ? styles.completedStatus
-                              : isToday
-                                ? styles.todayStatus
-                                : styles.upcomingStatus
-                          }
-                        >
-                          {isCompleted
-                            ? "Completed"
-                            : isToday
-                              ? "Today"
-                              : "Upcoming"}
-                        </span>
+                        <span className={status.className}>{status.label}</span>
                       </div>
 
                       <button
@@ -463,11 +581,13 @@ export default function DriverTrips() {
                     <div className={styles.tripMeta}>
                       <div>
                         <FaCalendarAlt />
+
                         <span>{formatDate(schedule.travel_date)}</span>
                       </div>
 
                       <div>
                         <FaClock />
+
                         <span>
                           {formatTime(schedule.departure_time)} -{" "}
                           {formatTime(schedule.arrival_time)}
@@ -476,11 +596,13 @@ export default function DriverTrips() {
 
                       <div>
                         <FaRoute />
+
                         <span>Schedule #{schedule.schedule_id}</span>
                       </div>
 
                       <div>
                         <FaBus />
+
                         <span>
                           {schedule.total_seats
                             ? `${schedule.total_seats} seats`
